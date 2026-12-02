@@ -1,15 +1,20 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/settings_widgets.dart';
+import '../../../auth/presentation/bloc/auth/auth_bloc.dart';
 import '../../../profile/data/profile_api.dart';
 import '../../../profile/data/profile_models.dart';
+import '../../../profile/presentation/view/avatar_editor_page.dart';
 import '../../../profile/presentation/view/kyc_page.dart' show kIfscPattern;
 import '../cubit/onboarding_cubit.dart';
 import '../widgets/kyc_documents.dart';
@@ -52,6 +57,7 @@ class _WizardViewState extends State<_WizardView> {
   final _bankForm = GlobalKey<FormState>();
 
   final _headline = TextEditingController();
+  final _email = TextEditingController();
   final _bio = TextEditingController();
   int _years = 0;
   final _holder = TextEditingController();
@@ -67,10 +73,16 @@ class _WizardViewState extends State<_WizardView> {
   List<RefOption> _langOptions = const [];
 
   bool _editBank = false;
+  bool _savingAccount = false;
+  bool _editingAvatar = false;
+  String _savedEmail = '';
+  Uint8List? _avatarPreview;
 
   @override
   void initState() {
     super.initState();
+    _savedEmail = context.read<AuthBloc>().state.user?.email ?? '';
+    _email.text = _savedEmail;
     _loadOptions();
   }
 
@@ -91,6 +103,7 @@ class _WizardViewState extends State<_WizardView> {
   void dispose() {
     for (final c in [
       _headline,
+      _email,
       _bio,
       _holder,
       _account,
@@ -118,7 +131,73 @@ class _WizardViewState extends State<_WizardView> {
         OnboardingStep.values
             .where((s) => s.name == widget.initialStep)
             .firstOrNull ??
-        OnboardingStep.firstOpen(p.gaps);
+        OnboardingStep.firstOpen(_gaps(p.gaps));
+  }
+
+  List<String> _gaps(Iterable<String> gaps) =>
+      onboardingGapsWithEmail(gaps, _savedEmail);
+
+  Future<void> _editAvatar() async {
+    final auth = context.read<AuthBloc>();
+    final l = context.l10n;
+    setState(() => _editingAvatar = true);
+    try {
+      final photo = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        maxWidth: 1600,
+        maxHeight: 1600,
+      );
+      if (photo == null || !mounted) return;
+      final codec = await ui.instantiateImageCodec(await photo.readAsBytes());
+      final ui.Image image;
+      try {
+        image = (await codec.getNextFrame()).image;
+      } finally {
+        codec.dispose();
+      }
+      if (!mounted) {
+        image.dispose();
+        return;
+      }
+      final route = MaterialPageRoute<Uint8List>(
+        builder: (_) => AvatarEditorPage(image: image),
+      );
+      final Uint8List? edited;
+      try {
+        edited = await Navigator.of(context).push(route);
+        await route.completed;
+      } finally {
+        image.dispose();
+      }
+      if (edited == null || !mounted) return;
+      final user = await getIt<ProfileApi>().uploadEditedAvatar(edited);
+      if (!auth.isClosed) auth.add(AuthUserUpdated(user));
+      if (!mounted) return;
+      setState(() => _avatarPreview = edited);
+      showToast(context, l.profilePhotoUpdated);
+    } catch (_) {
+      if (mounted) showToast(context, l.profilePhotoFailed);
+    } finally {
+      if (mounted) setState(() => _editingAvatar = false);
+    }
+  }
+
+  Future<bool> _saveEmail() async {
+    final email = _email.text.trim();
+    if (email == _savedEmail) return true;
+    final auth = context.read<AuthBloc>();
+    setState(() => _savingAccount = true);
+    try {
+      final user = await getIt<ProfileApi>().updateAccount(email: email);
+      if (!auth.isClosed) auth.add(AuthUserUpdated(user));
+      _savedEmail = user.email;
+      return true;
+    } catch (_) {
+      if (mounted) showToast(context, context.l10n.commonSaveFailed);
+      return false;
+    } finally {
+      if (mounted) setState(() => _savingAccount = false);
+    }
   }
 
   void _go(OnboardingStep step) {
@@ -127,6 +206,7 @@ class _WizardViewState extends State<_WizardView> {
   }
 
   Future<void> _continue() async {
+    if (_savingAccount || _editingAvatar) return;
     final l = context.l10n;
     final cubit = context.read<OnboardingCubit>();
     final step = _step!;
@@ -134,6 +214,7 @@ class _WizardViewState extends State<_WizardView> {
     switch (step) {
       case OnboardingStep.profile:
         if (!_profileForm.currentState!.validate()) return;
+        if (!await _saveEmail() || !mounted) return;
         ok = await cubit.saveProfile(
           headline: _headline.text.trim(),
           bio: _bio.text.trim(),
@@ -177,6 +258,11 @@ class _WizardViewState extends State<_WizardView> {
           }
         }
       case OnboardingStep.review:
+        if (_savedEmail.trim().isEmpty) {
+          _go(OnboardingStep.profile);
+          showToast(context, l.wizEmailRequired);
+          return;
+        }
         if (await cubit.submit() && mounted) {
           showToast(context, l.wizSubmitted);
           context.go(Routes.onboarding);
@@ -215,7 +301,11 @@ class _WizardViewState extends State<_WizardView> {
             title: Text(l.wizTitle),
             bottom: PreferredSize(
               preferredSize: const Size.fromHeight(28),
-              child: _Progress(current: step, gaps: state.gaps, onTap: _go),
+              child: _Progress(
+                current: step,
+                gaps: _gaps(state.gaps),
+                onTap: _go,
+              ),
             ),
           ),
           body: AnimatedSwitcher(
@@ -257,7 +347,7 @@ class _WizardViewState extends State<_WizardView> {
                         borderRadius: BorderRadius.circular(Radii.md),
                       ),
                     ),
-                    onPressed: state.saving
+                    onPressed: state.saving || _savingAccount || _editingAvatar
                         ? null
                         : () => _go(OnboardingStep.values[step.index - 1]),
                     child: Text(l.wizBack),
@@ -270,7 +360,7 @@ class _WizardViewState extends State<_WizardView> {
                     icon: isLast
                         ? Icons.send_rounded
                         : Icons.arrow_forward_rounded,
-                    busy: state.saving,
+                    busy: state.saving || _savingAccount || _editingAvatar,
                     onPressed: _continue,
                   ),
                 ),
@@ -286,12 +376,57 @@ class _WizardViewState extends State<_WizardView> {
 
   Widget _profileStep() {
     final l = context.l10n;
+    final avatar = context.watch<AuthBloc>().state.user?.avatar;
     return Form(
       key: _profileForm,
       child: SettingsCard(
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
+            Row(
+              children: [
+                CircleAvatar(
+                  radius: 30,
+                  foregroundImage: _avatarPreview != null
+                      ? MemoryImage(_avatarPreview!)
+                      : avatar != null && avatar.isNotEmpty
+                      ? NetworkImage(avatar)
+                      : null,
+                  child:
+                      _avatarPreview == null &&
+                          (avatar == null || avatar.isEmpty)
+                      ? const Icon(Icons.person_outline)
+                      : null,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _editingAvatar || _savingAccount
+                        ? null
+                        : _editAvatar,
+                    icon: const Icon(Icons.photo_library_outlined),
+                    label: Text(l.profileChangePhoto),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              controller: _email,
+              maxLength: 254,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              autocorrect: false,
+              decoration: InputDecoration(labelText: l.wizEmail),
+              validator: (value) {
+                final email = (value ?? '').trim();
+                if (email.isEmpty) return l.wizEmailRequired;
+                return RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)
+                    ? null
+                    : l.wizEmailInvalid;
+              },
+            ),
+            const SizedBox(height: 8),
             TextFormField(
               controller: _headline,
               maxLength: 140,
@@ -518,7 +653,7 @@ class _WizardViewState extends State<_WizardView> {
   Widget _reviewStep(OnboardingState state) {
     final l = context.l10n;
     final brand = context.brand;
-    final remaining = {...state.gaps, ...state.missing};
+    final remaining = {..._gaps(state.gaps), ...state.missing};
     // The fixed parts, plus whichever documents are still missing (the list
     // of documents is the team's to change, so it is not written down here).
     final allGaps = [

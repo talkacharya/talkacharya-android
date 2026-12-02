@@ -1233,6 +1233,44 @@ class AppLocalizationsHi extends AppLocalizations {
   String get wizBioRequired => 'ग्राहकों को अपने बारे में कुछ बताएँ';
 
   @override
+  String get wizEmail => 'ईमेल पता';
+
+  @override
+  String get wizEmailRequired => 'अपना ईमेल पता डालें';
+
+  @override
+  String get wizEmailInvalid => 'सही ईमेल पता डालें';
+
+  @override
+  String get avatarEditTitle => 'प्रोफ़ाइल फ़ोटो संपादित करें';
+
+  @override
+  String get avatarCropHint =>
+      'फ़ोटो को खींचकर गोले में रखें। ज़ूम करने के लिए स्लाइडर का उपयोग करें।';
+
+  @override
+  String get avatarEraseHint =>
+      'बैकग्राउंड को पारदर्शी बनाने के लिए उस पर ब्रश चलाएँ। आखिरी बदलाव हटाने के लिए वापस करें दबाएँ।';
+
+  @override
+  String get avatarBrushSize => 'ब्रश का आकार';
+
+  @override
+  String get avatarZoom => 'ज़ूम';
+
+  @override
+  String get avatarUndo => 'वापस करें';
+
+  @override
+  String get avatarBackToCrop => 'मिटाकर फिर से क्रॉप करें';
+
+  @override
+  String get avatarRotate => 'घुमाएँ';
+
+  @override
+  String get avatarEraseBackground => 'बैकग्राउंड मिटाएँ';
+
+  @override
   String get wizExpertiseIntro =>
       'वे विषय चुनें जिन पर आप परामर्श देते हैं और जो भाषाएँ आप बोलते हैं।';
 

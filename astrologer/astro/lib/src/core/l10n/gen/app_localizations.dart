@@ -2246,6 +2246,78 @@ abstract class AppLocalizations {
   /// **'Tell customers a little about yourself'**
   String get wizBioRequired;
 
+  /// No description provided for @wizEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email address'**
+  String get wizEmail;
+
+  /// No description provided for @wizEmailRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your email address'**
+  String get wizEmailRequired;
+
+  /// No description provided for @wizEmailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address'**
+  String get wizEmailInvalid;
+
+  /// No description provided for @avatarEditTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile photo'**
+  String get avatarEditTitle;
+
+  /// No description provided for @avatarCropHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to position your photo inside the circle. Use the slider to zoom.'**
+  String get avatarCropHint;
+
+  /// No description provided for @avatarEraseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush over the background to make it transparent. Use Undo to restore the last stroke.'**
+  String get avatarEraseHint;
+
+  /// No description provided for @avatarBrushSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Brush size'**
+  String get avatarBrushSize;
+
+  /// No description provided for @avatarZoom.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get avatarZoom;
+
+  /// No description provided for @avatarUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get avatarUndo;
+
+  /// No description provided for @avatarBackToCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear and crop again'**
+  String get avatarBackToCrop;
+
+  /// No description provided for @avatarRotate.
+  ///
+  /// In en, this message translates to:
+  /// **'Rotate'**
+  String get avatarRotate;
+
+  /// No description provided for @avatarEraseBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'Erase background'**
+  String get avatarEraseBackground;
+
   /// No description provided for @wizExpertiseIntro.
   ///
   /// In en, this message translates to:

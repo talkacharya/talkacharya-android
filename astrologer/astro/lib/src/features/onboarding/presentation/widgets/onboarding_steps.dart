@@ -3,9 +3,13 @@ import 'package:flutter/material.dart';
 import '../../../../core/l10n/l10n.dart';
 import 'package:talkacharya_ui/talkacharya_ui.dart';
 
+List<String> onboardingGapsWithEmail(Iterable<String> gaps, String email) => [
+  ...{...gaps, if (email.trim().isEmpty) 'email'},
+];
+
 /// The wizard's steps and the backend `onboarding_gaps` each one closes.
 enum OnboardingStep {
-  profile(['bio'], Icons.person_rounded, AstroPalette.career),
+  profile(['bio', 'email'], Icons.person_rounded, AstroPalette.career),
   expertise(
     ['skills', 'languages'],
     Icons.auto_awesome_rounded,
@@ -58,6 +62,7 @@ enum OnboardingStep {
 /// Human label for a backend gap key.
 String gapLabel(AppLocalizations l, String gap) => switch (gap) {
   'bio' => l.editBio,
+  'email' => l.wizEmail,
   'skills' => l.editExpertise,
   'languages' => l.editLanguages,
   'kyc:pan' => l.kycPan,

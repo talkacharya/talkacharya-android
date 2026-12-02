@@ -228,7 +228,8 @@ class _Checklist extends StatelessWidget {
     final brand = context.brand;
     final theme = Theme.of(context);
     final name = context.select((AuthBloc b) => b.state.user?.shortName ?? '');
-    final gaps = store.gaps;
+    final email = context.select((AuthBloc b) => b.state.user?.email ?? '');
+    final gaps = onboardingGapsWithEmail(store.gaps, email);
     final rejected = store.profile?.rejectionReason ?? '';
     final steps = OnboardingStep.values
         .where((s) => s != OnboardingStep.review)

@@ -95,29 +95,39 @@ class ProfileApi {
 
   // --- account (/me) --------------------------------------------------------
 
-  Future<AuthUser> updateAccount({String? displayName, String? language}) =>
-      _guard(() async {
-        final res = await _ok(
-          _dio.patch<Map<String, dynamic>>(
-            ApiPaths.me,
-            data: {
-              'display_name': ?displayName,
-              'preferred_language': ?language,
-            },
-          ),
-        );
-        return AuthUser.fromJson(res.data ?? const {});
-      });
-
-  Future<AuthUser> uploadAvatar(String filePath) => _guard(() async {
-    final form = FormData.fromMap({
-      'avatar': await MultipartFile.fromFile(filePath),
-    });
+  Future<AuthUser> updateAccount({
+    String? displayName,
+    String? language,
+    String? email,
+  }) => _guard(() async {
     final res = await _ok(
-      _dio.patch<Map<String, dynamic>>(ApiPaths.me, data: form),
+      _dio.patch<Map<String, dynamic>>(
+        ApiPaths.me,
+        data: {
+          'display_name': ?displayName,
+          'preferred_language': ?language,
+          'email': ?email,
+        },
+      ),
     );
     return AuthUser.fromJson(res.data ?? const {});
   });
+
+  Future<AuthUser> uploadAvatar(String filePath) =>
+      _uploadAvatar(MultipartFile.fromFile(filePath));
+
+  Future<AuthUser> uploadEditedAvatar(List<int> png) => _uploadAvatar(
+    Future.value(MultipartFile.fromBytes(png, filename: 'avatar.png')),
+  );
+
+  Future<AuthUser> _uploadAvatar(Future<MultipartFile> file) =>
+      _guard(() async {
+        final form = FormData.fromMap({'avatar': await file});
+        final res = await _ok(
+          _dio.patch<Map<String, dynamic>>(ApiPaths.me, data: form),
+        );
+        return AuthUser.fromJson(res.data ?? const {});
+      });
 
   // --- rates ----------------------------------------------------------------
 

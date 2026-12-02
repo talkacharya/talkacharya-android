@@ -1233,6 +1233,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wizBioRequired => 'Tell customers a little about yourself';
 
   @override
+  String get wizEmail => 'Email address';
+
+  @override
+  String get wizEmailRequired => 'Enter your email address';
+
+  @override
+  String get wizEmailInvalid => 'Enter a valid email address';
+
+  @override
+  String get avatarEditTitle => 'Edit profile photo';
+
+  @override
+  String get avatarCropHint =>
+      'Drag to position your photo inside the circle. Use the slider to zoom.';
+
+  @override
+  String get avatarEraseHint =>
+      'Brush over the background to make it transparent. Use Undo to restore the last stroke.';
+
+  @override
+  String get avatarBrushSize => 'Brush size';
+
+  @override
+  String get avatarZoom => 'Zoom';
+
+  @override
+  String get avatarUndo => 'Undo';
+
+  @override
+  String get avatarBackToCrop => 'Clear and crop again';
+
+  @override
+  String get avatarRotate => 'Rotate';
+
+  @override
+  String get avatarEraseBackground => 'Erase background';
+
+  @override
   String get wizExpertiseIntro =>
       'Pick the areas you consult on and the languages you speak.';
 
