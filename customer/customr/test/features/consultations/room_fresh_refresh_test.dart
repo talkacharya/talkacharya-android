@@ -36,6 +36,28 @@ Map<String, dynamic> _session(String id, String status) => {
 };
 
 void main() {
+  testWidgets('recovers a missed acceptance after two seconds', (tester) async {
+    final api = _MockApi();
+    final repo = ConsultationRepository(api);
+    final cubit = ChatCubit(
+      repo: repo,
+      realtime: _FakeRealtime(),
+      consultationId: 't1',
+    );
+    var live = false;
+    when(() => api.detailJson('c2')).thenAnswer(
+      (_) async => _session('c2', live ? 'active' : 'requested'),
+    );
+    when(() => api.conversationJson('t1')).thenAnswer(
+      (_) async => _thread(live: live),
+    );
+    cubit.adopt(await repo.freshDetail('c2'));
+    live = true;
+    await tester.pump(const Duration(seconds: 2));
+    expect(cubit.state.canSend, isTrue);
+    await cubit.close();
+  });
+
   test('a chat started from the room turns the composer on at once, '
       'whatever the repository has cached', () async {
     final api = _MockApi();

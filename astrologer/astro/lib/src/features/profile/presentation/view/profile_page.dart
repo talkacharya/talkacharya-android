@@ -162,12 +162,12 @@ class _ProfilePageState extends State<ProfilePage> {
                             subtitle: l.pubMenuSub,
                             onTap: () => context.push(Routes.profilePublic),
                           ),
-                          MenuRow(
-                            icon: Icons.edit_rounded,
-                            title: l.profileEdit,
-                            subtitle: l.profileEditSub,
-                            onTap: () => context.push(Routes.profileEdit),
-                          ),
+                          // MenuRow(
+                          //   icon: Icons.edit_rounded,
+                          //   title: l.profileEdit,
+                          //   subtitle: l.profileEditSub,
+                          //   onTap: () => context.push(Routes.profileEdit),
+                          // ),
                           MenuRow(
                             icon: Icons.currency_rupee_rounded,
                             hue: AstroPalette.money,

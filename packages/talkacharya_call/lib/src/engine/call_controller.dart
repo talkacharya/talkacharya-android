@@ -308,6 +308,7 @@ class CallController extends Cubit<CallState> {
     // until the audio arrived told the caller nobody had picked up, for as
     // long as the connection took.
     _silenceRingback();
+    final setup = Stopwatch()..start();
     _diagnostics.log('start');
     emit(state.copyWith(phase: CallPhase.preparing, clearError: true));
 
@@ -344,6 +345,7 @@ class CallController extends Cubit<CallState> {
     }
     if (_closed) return;
     _join = join;
+    _diagnostics.log('join ready after ${setup.elapsedMilliseconds}ms');
     _diagnostics.log(
       'joined as ${join.role}${join.initiator ? ' (initiator)' : ''}, '
       '${join.iceServers.length} ice servers, video=${join.video}',
@@ -378,18 +380,25 @@ class CallController extends Cubit<CallState> {
       ),
     );
 
+    // Subscribe during device startup, but defer peer negotiation until tracks exist.
+    final signals =
+        _signaling
+            .frames(join.signalingChannel)
+            .listen(_queueSignal, onError: (_) {})
+          ..pause();
+    _signalSub = signals;
     try {
       await _engine.openMedia(video: video);
-      _diagnostics.log('media open');
+      if (_closed) return;
+      _diagnostics.log('media ready after ${setup.elapsedMilliseconds}ms');
     } catch (e) {
+      await signals.cancel();
+      if (_closed) return;
       emit(state.copyWith(phase: CallPhase.failed, error: 'microphone: $e'));
       return;
     }
     if (video) emit(state.copyWith(speakerOn: true));
 
-    _signalSub = _signaling
-        .frames(join.signalingChannel)
-        .listen(_queueSignal, onError: (_) {});
     _networkSub = _connectivity.changes.listen(
       (_) => _onNetworkChanged(),
       onError: (_) {},
@@ -413,6 +422,7 @@ class CallController extends Cubit<CallState> {
     if (video) unawaited(_keepScreenOn());
 
     emit(state.copyWith(phase: CallPhase.waitingPeer, peerName: join.peerName));
+    signals.resume();
     _sendHello();
     _scheduleHello();
     _heartbeatTimer = Timer.periodic(
@@ -648,11 +658,11 @@ class CallController extends Cubit<CallState> {
         await _offer(iceRestart: _everConnected || _iceFailedEarly);
       }
     } else {
-      if (_remoteSid != null && _remoteSid != remoteSid) {
-        await _dropPeer(); // their app restarted — expect a fresh offer
-      }
-      _remoteSid = remoteSid;
       if (broadcast) _sendHello(to: remoteSid);
+      // Prepare while the caller creates its offer. ICE can arrive before SDP.
+      if (_peer == null || _remoteSid != remoteSid) {
+        await _newPeer(remoteSid);
+      }
     }
     if (state.phase == CallPhase.waitingPeer) {
       emit(state.copyWith(phase: CallPhase.connecting));
@@ -686,8 +696,10 @@ class CallController extends Cubit<CallState> {
     }
     try {
       final answer = await _peer!.acceptOffer(sdp);
-      await _flushCandidates();
-      await _publish({'t': 'answer', 'to': remoteSid, 'sdp': answer});
+      await Future.wait([
+        _publish({'t': 'answer', 'to': remoteSid, 'sdp': answer}),
+        _flushCandidates(),
+      ]);
       _diagnostics.log('answer sent');
       if (state.phase == CallPhase.waitingPeer) {
         emit(state.copyWith(phase: CallPhase.connecting));
@@ -764,8 +776,9 @@ class CallController extends Cubit<CallState> {
     _candidateSub = null;
     _iceSub = null;
     _remoteVideoSub = null;
-    if (state.remoteVideo != null)
+    if (state.remoteVideo != null) {
       _emitIfOpen(state.copyWith(clearRemoteVideo: true));
+    }
     _pendingCandidates.clear();
     final peer = _peer;
     _peer = null;
@@ -949,7 +962,12 @@ class CallController extends Cubit<CallState> {
 
   // --- backend + stats ----------------------------------------------------------------
 
+  bool _reportedConnection = false;
+
   Future<void> _report(CallNetState s) async {
+    final elapsed = Stopwatch()..start();
+    final initial = s == CallNetState.connected && !_reportedConnection;
+    if (initial) _reportedConnection = true;
     try {
       final body = await _backend.reportState(
         s,
@@ -963,11 +981,23 @@ class CallController extends Cubit<CallState> {
       // Without this the heartbeat loop keeps hammering /call/state forever on
       // an already-ended call — we saw this filling the log every few seconds.
       final status = body?['status'];
+      if (initial) {
+        _diagnostics.log(
+          'connected report: ${elapsed.elapsedMilliseconds}ms, status=$status',
+        );
+      }
       if (_finishedStatuses.contains(status) && !_closed) {
         _diagnostics.log('server: consultation $status (heartbeat response)');
         unawaited(onConsultationEnded());
       }
-    } catch (_) {}
+    } catch (_) {
+      if (initial) {
+        _reportedConnection = false;
+        _diagnostics.log(
+          'connected report failed after ${elapsed.elapsedMilliseconds}ms',
+        );
+      }
+    }
   }
 
   /// Consultation statuses after which there is no call left to run.

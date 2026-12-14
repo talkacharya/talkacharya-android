@@ -1,7 +1,7 @@
 name: astro
 description: "TalkAcharya — astrologer app (consultations, availability, earnings)."
 publish_to: 'none'
-version: 1.2.7+27
+version: 1.2.10+30
 
 environment:
   sdk: ^3.11.0

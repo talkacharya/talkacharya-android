@@ -1,7 +1,5 @@
 import '../../data/models/consultation.dart';
-import 'dart:math' as math;
 
-import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -89,9 +87,6 @@ class _BookForm extends StatefulWidget {
 
 class _BookFormState extends State<_BookForm> {
   final _question = TextEditingController();
-  final _confetti = ConfettiController(
-    duration: const Duration(milliseconds: 1200),
-  );
   String? _birthProfileId;
   bool _submitting = false;
 
@@ -114,7 +109,6 @@ class _BookFormState extends State<_BookForm> {
   @override
   void dispose() {
     _question.dispose();
-    _confetti.dispose();
     super.dispose();
   }
 
@@ -166,10 +160,6 @@ class _BookFormState extends State<_BookForm> {
       if (!mounted) return;
 
       HapticService.heavy();
-      _confetti.play();
-      await Future.delayed(const Duration(milliseconds: 1000));
-      if (!mounted) return;
-
       Navigator.pop(context);
       final started = widget.onStarted;
       if (started != null) {
@@ -283,209 +273,182 @@ class _BookFormState extends State<_BookForm> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Stack(
-      alignment: Alignment.topCenter,
-      clipBehavior: Clip.none,
-      children: [
-        SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surfaceContainerHighest,
-                  borderRadius: BorderRadius.circular(12),
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  widget.isCall
+                      ? Icons.phone_in_talk_rounded
+                      : Icons.chat_bubble_outline_rounded,
+                  size: 18,
                 ),
-                child: Row(
-                  children: [
-                    Icon(
-                      widget.isCall
-                          ? Icons.phone_in_talk_rounded
-                          : Icons.chat_bubble_outline_rounded,
-                      size: 18,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        widget.isCall
-                            ? (widget.isVideo
-                                  ? context.l10n.callVideoBookBilling
-                                  : context.l10n.callBookBilling)
-                            : 'Text chat · billed per minute',
-                        style: theme.textTheme.bodyMedium,
-                      ),
-                    ),
-                    Text(
-                      '${widget.currency} ${widget.ratePerMinute.toStringAsFixed(0)}/min',
-                      style: const TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ],
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    widget.isCall
+                        ? (widget.isVideo
+                              ? context.l10n.callVideoBookBilling
+                              : context.l10n.callBookBilling)
+                        : 'Text chat · billed per minute',
+                    style: theme.textTheme.bodyMedium,
+                  ),
                 ),
-              ),
-              if (_welcomeMinutes > 0) ...[
-                const SizedBox(height: 8),
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.card_giftcard_rounded,
-                        size: 20,
-                        color: theme.colorScheme.onPrimaryContainer,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              context.l10n.bookWelcomeTitle(_welcomeMinutes),
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                color: theme.colorScheme.onPrimaryContainer,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            Text(
-                              context.l10n.bookWelcomeBody,
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: theme.colorScheme.onPrimaryContainer,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                Text(
+                  '${widget.currency} ${widget.ratePerMinute.toStringAsFixed(0)}/min',
+                  style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ],
-              if (widget.offerPercent > 0) ...[
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.local_offer_rounded,
-                      size: 16,
+            ),
+          ),
+          if (_welcomeMinutes > 0) ...[
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: theme.colorScheme.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.card_giftcard_rounded,
+                    size: 20,
+                    color: theme.colorScheme.onPrimaryContainer,
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.l10n.bookWelcomeTitle(_welcomeMinutes),
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: theme.colorScheme.onPrimaryContainer,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        Text(
+                          context.l10n.bookWelcomeBody,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onPrimaryContainer,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+          if (widget.offerPercent > 0) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Icon(
+                  Icons.local_offer_rounded,
+                  size: 16,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    context.l10n.bookOfferApplied(widget.offerPercent),
+                    style: theme.textTheme.bodySmall?.copyWith(
                       color: theme.colorScheme.primary,
+                      fontWeight: FontWeight.w700,
                     ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Text(
-                        context.l10n.bookOfferApplied(widget.offerPercent),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.primary,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ],
-              const SizedBox(height: 16),
-              if (getIt<PendingShare>().label.isNotEmpty) ...[
-                _SharingHint(label: getIt<PendingShare>().label),
-                const SizedBox(height: 12),
-              ],
-              Text('Birth profile', style: theme.textTheme.labelLarge),
-              const SizedBox(height: 6),
-              BlocBuilder<BirthProfilesCubit, BirthProfilesState>(
-                builder: (context, state) {
-                  if (state.profiles.isEmpty) {
-                    return OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.pop(context);
-                        context.push('/select-profile/new');
-                      },
-                      icon: const Icon(Icons.add_rounded),
-                      label: const Text('Add a birth profile first'),
-                    );
-                  }
-                  return Wrap(
-                    spacing: 8,
-                    children: [
-                      for (final p in state.profiles)
-                        ChoiceChip(
-                          label: Text(p.displayName),
-                          selected: _birthProfileId == p.id,
-                          onSelected: (_) =>
-                              setState(() => _birthProfileId = p.id),
-                        ),
-                      ChoiceChip(
-                        label: const Text('Don’t share'),
-                        selected: _birthProfileId == null,
-                        onSelected: (_) =>
-                            setState(() => _birthProfileId = null),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _question,
-                minLines: 2,
-                maxLines: 4,
-                decoration: const InputDecoration(
-                  labelText: 'Your question (optional)',
-                  hintText: 'What would you like guidance on?',
-                ),
-              ),
-              const SizedBox(height: 20),
-              FilledButton(
-                onPressed: _submitting ? null : _start,
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(50),
-                ),
-                child: _submitting
-                    ? const SizedBox(
-                        height: 22,
-                        width: 22,
-                        child: CircularProgressIndicator(strokeWidth: 2.5),
-                      )
-                    : Text(
-                        widget.isCall
-                            ? context.l10n.callBookCta(
-                                '${widget.currency} ${widget.ratePerMinute.toStringAsFixed(0)}',
-                              )
-                            : 'Start chat · ${widget.currency} ${widget.ratePerMinute.toStringAsFixed(0)}/min',
-                      ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'You’re only charged for the minutes you talk. End anytime.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
+            ),
+          ],
+          const SizedBox(height: 16),
+          if (getIt<PendingShare>().label.isNotEmpty) ...[
+            _SharingHint(label: getIt<PendingShare>().label),
+            const SizedBox(height: 12),
+          ],
+          Text('Birth profile', style: theme.textTheme.labelLarge),
+          const SizedBox(height: 6),
+          BlocBuilder<BirthProfilesCubit, BirthProfilesState>(
+            builder: (context, state) {
+              if (state.profiles.isEmpty) {
+                return OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    context.push('/select-profile/new');
+                  },
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Add a birth profile first'),
+                );
+              }
+              return Wrap(
+                spacing: 8,
+                children: [
+                  for (final p in state.profiles)
+                    ChoiceChip(
+                      label: Text(p.displayName),
+                      selected: _birthProfileId == p.id,
+                      onSelected: (_) => setState(() => _birthProfileId = p.id),
+                    ),
+                  ChoiceChip(
+                    label: const Text('Don’t share'),
+                    selected: _birthProfileId == null,
+                    onSelected: (_) => setState(() => _birthProfileId = null),
+                  ),
+                ],
+              );
+            },
           ),
-        ),
-        Positioned(
-          top: -20,
-          child: ConfettiWidget(
-            confettiController: _confetti,
-            blastDirection: math.pi / 2,
-            blastDirectionality: BlastDirectionality.explosive,
-            emissionFrequency: 0.05,
-            numberOfParticles: 20,
-            maxBlastForce: 15,
-            minBlastForce: 8,
-            gravity: 0.2,
-            colors: const [
-              Color(0xFFEA6A1E),
-              Color(0xFFF2A93B),
-              Color(0xFFE63E9B),
-              Color(0xFF2E9E4F),
-            ],
+          const SizedBox(height: 16),
+          TextField(
+            controller: _question,
+            minLines: 2,
+            maxLines: 4,
+            decoration: const InputDecoration(
+              labelText: 'Your question (optional)',
+              hintText: 'What would you like guidance on?',
+            ),
           ),
-        ),
-      ],
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: _submitting ? null : _start,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(50),
+            ),
+            child: _submitting
+                ? const SizedBox(
+                    height: 22,
+                    width: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2.5),
+                  )
+                : Text(
+                    widget.isCall
+                        ? context.l10n.callBookCta(
+                            '${widget.currency} ${widget.ratePerMinute.toStringAsFixed(0)}',
+                          )
+                        : 'Start chat · ${widget.currency} ${widget.ratePerMinute.toStringAsFixed(0)}/min',
+                  ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'You’re only charged for the minutes you talk. End anytime.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

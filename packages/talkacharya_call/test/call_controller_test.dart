@@ -516,6 +516,23 @@ void main() {
     await s.c.close();
   });
 
+  test('the answering phone retains ICE received before the offer', () async {
+    final hub = _Hub();
+    final astro = _side('astrologer', hub);
+    await astro.c.start();
+    const caller = {'from': 'customer', 'sid': 'caller'};
+    await hub.publish('call:r1', {...caller, 't': 'hello'});
+    await hub.publish('call:r1', {
+      ...caller,
+      't': 'ice',
+      'c': {'candidate': 'early'},
+    });
+    await hub.publish('call:r1', {...caller, 't': 'offer', 'sdp': 'first'});
+    await _settle();
+    expect(astro.engine.last.remote, ['offer:first', 'ice:early']);
+    await astro.c.close();
+  });
+
   test('customer offers, astrologer answers, both connect and report', () async {
     final hub = _Hub();
     final cust = _side('customer', hub);

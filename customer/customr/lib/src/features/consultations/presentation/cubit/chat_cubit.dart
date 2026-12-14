@@ -31,7 +31,7 @@ class ChatCubit extends Cubit<ChatState> {
 
   Timer? _poll;
   StreamSubscription<Map<String, dynamic>>? _frames;
-  int _tick = 0;
+  int _pendingChecks = 0;
 
   /// Counts the runway down between server ticks, which arrive once a minute.
   Timer? _runway;
@@ -289,17 +289,38 @@ class ChatCubit extends Cubit<ChatState> {
 
   void _startPolling() {
     _poll?.cancel();
-    _poll = Timer.periodic(const Duration(seconds: 5), (_) => _tickNow());
+    _pendingChecks = 0;
+    _scheduleCheck();
   }
 
-  Future<void> _tickNow() async {
-    final c = state.consultation;
-    if (c == null || c.status.isTerminal) {
-      _poll?.cancel();
-      return;
-    }
-    _tick++;
-    if (_tick % 3 == 0) await _refreshDetail();
+  void _scheduleCheck() {
+    final current = state.consultation;
+    if (isClosed || current == null || current.status.isTerminal) return;
+    final pending = current.status == ConsultationStatus.requested;
+    final seconds = pending ? (_pendingChecks < 3 ? 2 : 5) : 15;
+    _poll = Timer(Duration(seconds: seconds), () async {
+      final timer = _poll;
+      if (pending &&
+          state.consultation?.status == ConsultationStatus.requested) {
+        _pendingChecks++;
+        // A missed acceptance needs only a status check until it changes.
+        try {
+          final latest = await _repo.freshDetail(current.id);
+          if (isClosed || timer != _poll) return;
+          if (latest.status != ConsultationStatus.requested &&
+              state.consultation?.status == ConsultationStatus.requested) {
+            if (kDebugMode) debugPrint('ROOM fallback: ${latest.status}');
+            emit(state.copyWith(consultation: latest));
+            await _refreshDetail();
+          }
+        } catch (_) {
+          // Retry on the next check if the device temporarily lost connectivity.
+        }
+      } else if (!pending) {
+        await _refreshDetail();
+      }
+      if (timer == _poll) _scheduleCheck();
+    });
   }
 
   /// Re-read the consultation (e.g. after the call ended on the other side).

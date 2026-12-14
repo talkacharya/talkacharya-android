@@ -272,15 +272,15 @@ class _Hero extends StatelessWidget {
                               ),
                             ),
                           ),
-                          if (onEdit != null)
-                            TextButton.icon(
-                              onPressed: onEdit,
-                              style: TextButton.styleFrom(
-                                foregroundColor: brand.gold,
-                              ),
-                              icon: const Icon(Icons.edit_rounded, size: 18),
-                              label: Text(l.pubEdit),
-                            ),
+                          // if (onEdit != null)
+                          //   TextButton.icon(
+                          //     onPressed: onEdit,
+                          //     style: TextButton.styleFrom(
+                          //       foregroundColor: brand.gold,
+                          //     ),
+                          //     icon: const Icon(Icons.edit_rounded, size: 18),
+                          //     label: Text(l.pubEdit),
+                          //   ),
                         ],
                       ),
                       const SizedBox(height: 4),
