@@ -65,6 +65,7 @@ abstract class Astrologer with _$Astrologer {
     /// A discount the astrologer is running on their own rates right now,
     /// when it applies to this viewer.
     AstrologerOffer? offer,
+    @JsonKey(name: 'intro_chat') IntroChat? introChat,
 
     /// The latest well-rated, written reviews (detail only).
     @JsonKey(name: 'top_reviews')
@@ -174,6 +175,7 @@ abstract class Astrologer with _$Astrologer {
   /// Percent off [channel] under the running offer; 0 when there is none or
   /// it does not cover that channel.
   int offerPercentFor(String channel) {
+    if (channel == 'chat' && introChat != null) return 0;
     final o = offer;
     if (o == null) return 0;
     if (o.channels.isNotEmpty && !o.channels.contains(channel)) return 0;
@@ -230,6 +232,18 @@ abstract class AstrologerReview with _$AstrologerReview {
 
   factory AstrologerReview.fromJson(Map<String, dynamic> json) =>
       _$AstrologerReviewFromJson(json);
+}
+
+@freezed
+abstract class IntroChat with _$IntroChat {
+  const factory IntroChat({required String price, required int minutes}) =
+      _IntroChat;
+  const IntroChat._();
+  factory IntroChat.fromJson(Map<String, dynamic> json) =>
+      _$IntroChatFromJson(json);
+
+  String get label =>
+      '₹${price.replaceFirst(RegExp(r'\.00$'), '')} for $minutes min';
 }
 
 @freezed

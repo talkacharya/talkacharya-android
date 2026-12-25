@@ -1,6 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
-import 'package:shimmer/shimmer.dart';
 
 import 'package:animations/animations.dart';
 
@@ -117,18 +116,10 @@ class AstrologerListTile extends StatelessWidget {
                                                 padding: const EdgeInsets.only(
                                                   left: 4,
                                                 ),
-                                                child: Shimmer.fromColors(
-                                                  baseColor:
-                                                      AstroPalette.air.end,
-                                                  highlightColor: Colors.white,
-                                                  period: const Duration(
-                                                    milliseconds: 2500,
-                                                  ),
-                                                  child: Icon(
-                                                    Icons.verified_rounded,
-                                                    size: 16,
-                                                    color: AstroPalette.air.end,
-                                                  ),
+                                                child: Icon(
+                                                  Icons.verified_rounded,
+                                                  size: 16,
+                                                  color: AstroPalette.air.end,
                                                 ),
                                               ),
                                             ),
@@ -162,6 +153,14 @@ class AstrologerListTile extends StatelessWidget {
                                 style: muted,
                               ),
                               const SizedBox(height: 4),
+                              if (wanted == 'chat' && a.introChat != null)
+                                Text(
+                                  'First chat · ${a.introChat!.label}',
+                                  style: theme.textTheme.labelMedium?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
                               if (closedLine != null)
                                 Row(
                                   children: [

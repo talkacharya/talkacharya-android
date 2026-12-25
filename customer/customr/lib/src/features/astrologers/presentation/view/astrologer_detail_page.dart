@@ -7,7 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:go_router/go_router.dart';
-import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/navigation/links.dart';
 import '../../../../core/l10n/l10n.dart';
@@ -256,15 +255,10 @@ class _Header extends StatelessWidget {
                               ),
                               if (a.isVerified) ...[
                                 const SizedBox(width: 6),
-                                Shimmer.fromColors(
-                                  baseColor: AstroPalette.air.start,
-                                  highlightColor: Colors.white,
-                                  period: const Duration(milliseconds: 2500),
-                                  child: Icon(
-                                    Icons.verified_rounded,
-                                    size: 20,
-                                    color: AstroPalette.air.start,
-                                  ),
+                                Icon(
+                                  Icons.verified_rounded,
+                                  size: 20,
+                                  color: AstroPalette.air.end,
                                 ),
                               ],
                             ],
@@ -866,7 +860,15 @@ class _RatesCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _SectionTitle(l.astroRatesTitle),
-          if (astrologer.offer case final offer?) ...[
+          if (astrologer.introChat case final intro?) ...[
+            const SizedBox(height: 8),
+            Text(
+              'First chat · ${intro.label} · Regular rate afterwards',
+              style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
+            ),
+          ] else if (astrologer.offer case final offer?) ...[
             const SizedBox(height: 8),
             _OfferPill(offer: offer),
           ],
@@ -1311,6 +1313,7 @@ void startConsultation(
     astrologerName: a.name,
     ratePerMinute: a.priceFor(rate),
     offerPercent: a.offerPercentFor(channel),
+    intro: channel == 'chat' ? a.introChat : null,
     currency: rate.currency,
     channel: channel,
   );
@@ -1412,7 +1415,9 @@ class _HeaderCtas extends StatelessWidget {
         leadRate.currency,
         locale: locale,
       );
-      label = '${channelVerb(l, lead)} · ${l.astroPerMinute(price)}';
+      label = lead == 'chat' && a.introChat != null
+          ? '${channelVerb(l, lead)} · ${a.introChat!.label}'
+          : '${channelVerb(l, lead)} · ${l.astroPerMinute(price)}';
       icon = channelIcon(lead);
       onTap = () => startConsultation(context, a, lead);
     } else {

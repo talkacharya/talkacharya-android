@@ -41,6 +41,7 @@ class ConsultationApi {
   }
 
   Future<Consultation> request({
+    Map<String, dynamic>? expectedIntro,
     required String astrologerId,
     required String channel,
     String? birthProfileId,
@@ -58,6 +59,7 @@ class ConsultationApi {
           'match': ?matchId,
           'question': question,
           'topics': topics,
+          'expected_intro': ?expectedIntro,
         },
       );
       return _booked(res);

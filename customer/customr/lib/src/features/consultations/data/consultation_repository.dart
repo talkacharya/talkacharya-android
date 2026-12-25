@@ -35,6 +35,7 @@ class ConsultationRepository {
   }
 
   Future<Consultation> request({
+    Map<String, dynamic>? expectedIntro,
     required String astrologerId,
     required String channel,
     String? birthProfileId,
@@ -42,6 +43,7 @@ class ConsultationRepository {
     String question = '',
   }) async {
     final c = await _api.request(
+      expectedIntro: expectedIntro,
       astrologerId: astrologerId,
       channel: channel,
       birthProfileId: birthProfileId,

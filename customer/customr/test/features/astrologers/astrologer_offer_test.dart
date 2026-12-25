@@ -11,6 +11,25 @@ void main() {
     'offer': offer,
   });
 
+  test(
+    'first chat bundle keeps regular overage and independent voice rate',
+    () {
+      final a = Astrologer.fromJson({
+        'id': 'a1',
+        'offer': {'percent_off': 25},
+        'rates': [
+          {'channel': 'chat', 'currency': 'INR', 'per_minute_amount': '20.00'},
+          {'channel': 'voice', 'currency': 'INR', 'per_minute_amount': '35.00'},
+        ],
+        'intro_chat': {'price': '1.00', 'minutes': 4},
+      });
+      expect(a.introChat!.label, '₹1 for 4 min');
+      expect(a.priceFor(a.rateFor('chat')!), 20);
+      expect(a.priceFor(a.rateFor('voice')!), 26.25);
+      expect(a.introChat!.toJson(), {'price': '1.00', 'minutes': 4});
+    },
+  );
+
   test('no offer leaves the list price', () {
     final a = astrologer(null);
     expect(a.offer, isNull);

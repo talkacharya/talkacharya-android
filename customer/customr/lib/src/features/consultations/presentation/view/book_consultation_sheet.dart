@@ -7,6 +7,7 @@ import 'package:talkacharya_call/talkacharya_call.dart';
 import '../../../../core/utils/haptic_service.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../astrologers/data/models/astrologer.dart' show IntroChat;
 
 import '../../../../core/di/service_locator.dart';
 import '../../../../shared/widgets/app_snack.dart';
@@ -31,6 +32,7 @@ Future<void> showBookConsultationSheet(
   required String currency,
   String channel = 'chat',
   int offerPercent = 0,
+  IntroChat? intro,
   ValueChanged<Consultation>? onStarted,
 }) {
   context.read<BirthProfilesCubit>().load();
@@ -49,6 +51,7 @@ Future<void> showBookConsultationSheet(
       currency: currency,
       channel: channel,
       offerPercent: offerPercent,
+      intro: intro,
       onStarted: onStarted,
     ),
   );
@@ -62,6 +65,7 @@ class _BookForm extends StatefulWidget {
     required this.currency,
     required this.channel,
     this.offerPercent = 0,
+    this.intro,
     this.onStarted,
   });
   final String astrologerId;
@@ -72,6 +76,7 @@ class _BookForm extends StatefulWidget {
 
   /// The astrologer's running offer, already taken off [ratePerMinute].
   final int offerPercent;
+  final IntroChat? intro;
 
   /// Where the new session goes. Null means open the room for it; a room that
   /// is already showing this thread passes a handler instead and takes the
@@ -101,6 +106,7 @@ class _BookFormState extends State<_BookForm> {
     _birthProfileId =
         pending.birthProfileId ??
         context.read<BirthProfilesCubit>().state.activeProfileId;
+    if (widget.intro != null) return;
     getIt<ConsultationRepository>().welcomeOfferMinutes().then((minutes) {
       if (mounted && minutes > 0) setState(() => _welcomeMinutes = minutes);
     });
@@ -155,6 +161,9 @@ class _BookFormState extends State<_BookForm> {
         birthProfileId: pending.matchId != null ? null : _birthProfileId,
         matchId: pending.matchId,
         question: _question.text.trim(),
+        expectedIntro: widget.channel == 'chat'
+            ? widget.intro?.toJson() ?? const {}
+            : null,
       );
       pending.clear();
       if (!mounted) return;
@@ -298,12 +307,16 @@ class _BookFormState extends State<_BookForm> {
                         ? (widget.isVideo
                               ? context.l10n.callVideoBookBilling
                               : context.l10n.callBookBilling)
-                        : 'Text chat · billed per minute',
+                        : widget.intro == null
+                        ? 'Text chat · billed per minute'
+                        : 'First chat · ${widget.intro!.label}',
                     style: theme.textTheme.bodyMedium,
                   ),
                 ),
                 Text(
-                  '${widget.currency} ${widget.ratePerMinute.toStringAsFixed(0)}/min',
+                  widget.intro == null
+                      ? '${widget.currency} ${widget.ratePerMinute.toStringAsFixed(0)}/min'
+                      : 'Then ₹${widget.ratePerMinute.toStringAsFixed(2)}/min',
                   style: const TextStyle(fontWeight: FontWeight.w700),
                 ),
               ],
@@ -436,12 +449,16 @@ class _BookFormState extends State<_BookForm> {
                         ? context.l10n.callBookCta(
                             '${widget.currency} ${widget.ratePerMinute.toStringAsFixed(0)}',
                           )
+                        : widget.intro != null
+                        ? 'Start chat · ${widget.intro!.label}'
                         : 'Start chat · ${widget.currency} ${widget.ratePerMinute.toStringAsFixed(0)}/min',
                   ),
           ),
           const SizedBox(height: 8),
           Text(
-            'You’re only charged for the minutes you talk. End anytime.',
+            widget.intro != null
+                ? 'The full offer price applies even if you end early. Chat continues at the regular rate if your balance allows.'
+                : 'You’re only charged for the minutes you talk. End anytime.',
             textAlign: TextAlign.center,
             style: theme.textTheme.bodySmall?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,

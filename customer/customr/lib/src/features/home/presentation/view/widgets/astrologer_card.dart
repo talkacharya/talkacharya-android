@@ -160,7 +160,7 @@ class AstrologerCard extends StatelessWidget {
                                 ? a.ratingAvg.toStringAsFixed(1)
                                 : 'New',
                           ),
-                          if (a.yearsExperience > 0) ...[
+                          if (a.yearsExperience > 0 && a.introChat == null) ...[
                             const SizedBox(width: 6),
                             _MetaChip(
                               icon: Icons.workspace_premium_rounded,
@@ -168,28 +168,38 @@ class AstrologerCard extends StatelessWidget {
                               label: '${a.yearsExperience}y',
                             ),
                           ],
-                          const Spacer(),
-                          Text.rich(
-                            TextSpan(
-                              children: [
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.centerRight,
+                              child: Text.rich(
                                 TextSpan(
-                                  text: rate == null
-                                      ? '—'
-                                      : '₹${_fmt(rate.perMinute)}',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w900,
-                                  ),
+                                  children: [
+                                    TextSpan(
+                                      text: a.introChat != null
+                                          ? 'Chat · ${a.introChat!.label}'
+                                          : rate == null
+                                          ? '—'
+                                          : '₹${_fmt(rate.perMinute)}',
+                                      style: const TextStyle(
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    ),
+                                    TextSpan(
+                                      text: rate == null || a.introChat != null
+                                          ? ''
+                                          : '/min',
+                                      style: TextStyle(
+                                        color: brand.inkMuted,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                TextSpan(
-                                  text: rate == null ? '' : '/min',
-                                  style: TextStyle(
-                                    color: brand.inkMuted,
-                                    fontSize: 11,
-                                  ),
-                                ),
-                              ],
+                                style: theme.textTheme.titleSmall,
+                              ),
                             ),
-                            style: theme.textTheme.titleSmall,
                           ),
                         ],
                       ),

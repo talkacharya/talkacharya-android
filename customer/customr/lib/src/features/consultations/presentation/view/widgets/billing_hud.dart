@@ -6,6 +6,7 @@ import '../../../../../core/l10n/l10n.dart';
 import '../../../data/models/consultation.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 /// Thin banner under the app bar during a live chat: money spent + minutes left.
 /// When the balance is low it turns into a warning with an "Add money" action
 /// ([onRecharge]) that opens the recharge sheet over the room.
@@ -31,6 +32,13 @@ class BillingHud extends StatelessWidget {
     final brand = context.brand;
     final l10n = context.l10n;
     final runway = consultation.runwaySeconds;
+    final started = consultation.startedAt;
+    final inBundle =
+        consultation.introPrice != null &&
+        consultation.billedSeconds < consultation.introMinutes * 60 &&
+        (started == null ||
+            DateTime.now().difference(started).inMinutes <
+                consultation.introMinutes);
     final mins = (runway / 60).floor();
     final warn = lowBalance || runway <= 180;
 
@@ -87,10 +95,12 @@ class BillingHud extends StatelessWidget {
               )
             else
               Text(
-                l10n.roomRatePerMinute(
-                  consultation.currency,
-                  consultation.ratePerMinute.toStringAsFixed(0),
-                ),
+                inBundle
+                    ? '₹${consultation.introPrice} / ${consultation.introMinutes} min'
+                    : l10n.roomRatePerMinute(
+                        consultation.currency,
+                        consultation.ratePerMinute.toStringAsFixed(0),
+                      ),
                 style: TextStyle(fontSize: 11, color: scheme.onSurfaceVariant),
               ),
           ],

@@ -213,6 +213,7 @@ class ChatCubit extends Cubit<ChatState> {
         _applyBilling(
           runway: runway,
           gross: data['amount_charged']?.toString(),
+          minutes: (data['minutes_billed'] as num?)?.toInt(),
         );
         // a healthy runway after a recharge clears the warning
         if (state.lowBalance && runway != null && runway > 180) {
@@ -361,7 +362,7 @@ class ChatCubit extends Cubit<ChatState> {
   /// the follow-up window".
   Future<void> _refreshDetail() => _refreshThread();
 
-  void _applyBilling({int? runway, String? gross}) {
+  void _applyBilling({int? runway, String? gross, int? minutes}) {
     final c = state.consultation;
     if (c == null) return;
     emit(
@@ -369,6 +370,7 @@ class ChatCubit extends Cubit<ChatState> {
         consultation: c.copyWith(
           runwaySeconds: runway ?? c.runwaySeconds,
           grossAmount: gross ?? c.grossAmount,
+          billedSeconds: minutes == null ? c.billedSeconds : minutes * 60,
         ),
       ),
     );
