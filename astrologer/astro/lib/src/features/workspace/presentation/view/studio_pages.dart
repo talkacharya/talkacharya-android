@@ -217,14 +217,33 @@ const kFeedbackCategories = [
   'other',
 ];
 
-String feedbackCategoryLabel(AppLocalizations l, String key) => switch (key) {
-  'rates' => l.wsFeedbackRates,
-  'bug' => l.wsFeedbackBug,
-  'suggestion' => l.wsFeedbackSuggestion,
-  'payments' => l.wsFeedbackPayments,
-  'customers' => l.wsFeedbackCustomers,
-  _ => l.wsFeedbackOther,
-};
+String feedbackCategoryLabel(AppLocalizations l, String key) => Masters.label(
+  'feedback_category',
+  key,
+  language: l.localeName,
+  builtin: switch (key) {
+    'rates' => l.wsFeedbackRates,
+    'bug' => l.wsFeedbackBug,
+    'suggestion' => l.wsFeedbackSuggestion,
+    'payments' => l.wsFeedbackPayments,
+    'customers' => l.wsFeedbackCustomers,
+    'other' => l.wsFeedbackOther,
+    _ => '',
+  },
+);
+
+/// The categories on offer now: the team's list, or the app's own.
+List<String> feedbackCategories() =>
+    Masters.keys('feedback_category', kFeedbackCategories);
+
+/// The one to open on: what was asked for, else a suggestion, else the first.
+String feedbackCategoryFor(String? asked) {
+  final offered = feedbackCategories();
+  for (final key in [asked, 'suggestion']) {
+    if (offered.contains(key)) return key!;
+  }
+  return offered.first;
+}
 
 /// Write to support — a rate change, a problem, an idea — and read what
 /// they said back. Each message is stored and the support team is emailed.
@@ -240,9 +259,7 @@ class FeedbackPage extends StatefulWidget {
 
 class _FeedbackPageState extends State<FeedbackPage> {
   final _message = TextEditingController();
-  late String _category = kFeedbackCategories.contains(widget.initialTopic)
-      ? widget.initialTopic!
-      : 'suggestion';
+  late String _category = feedbackCategoryFor(widget.initialTopic);
   bool _sending = false;
 
   /// Sent along so a bug report says which build it came from. Read once, up
@@ -301,7 +318,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final c in kFeedbackCategories)
+              for (final c in feedbackCategories())
                 ChoiceChip(
                   label: Text(feedbackCategoryLabel(l, c)),
                   selected: c == _category,

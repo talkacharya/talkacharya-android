@@ -13,13 +13,31 @@ Future<String?> showDeclineReasonSheet(BuildContext context) {
       final l = context.l10n;
       final brand = context.brand;
       final reasons = [
-        ('busy', Icons.hourglass_top_rounded, l.requestsDeclineBusy),
-        ('unavailable', Icons.event_busy_rounded, l.requestsDeclineUnavailable),
-        (
+        for (final key in Masters.keys('decline_reason', const [
+          'busy',
+          'unavailable',
           'outside_expertise',
-          Icons.psychology_alt_rounded,
-          l.requestsDeclineExpertise,
-        ),
+        ]))
+          (
+            key,
+            switch (key) {
+              'busy' => Icons.hourglass_top_rounded,
+              'unavailable' => Icons.event_busy_rounded,
+              'outside_expertise' => Icons.psychology_alt_rounded,
+              _ => Icons.chat_bubble_outline_rounded,
+            },
+            Masters.label(
+              'decline_reason',
+              key,
+              language: l.localeName,
+              builtin: switch (key) {
+                'busy' => l.requestsDeclineBusy,
+                'unavailable' => l.requestsDeclineUnavailable,
+                'outside_expertise' => l.requestsDeclineExpertise,
+                _ => '',
+              },
+            ),
+          ),
       ];
       return SafeArea(
         child: Padding(

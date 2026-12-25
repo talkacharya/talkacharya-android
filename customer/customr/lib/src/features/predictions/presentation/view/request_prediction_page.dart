@@ -11,7 +11,8 @@ import '../../../birthprofiles/presentation/bloc/birth_profiles_cubit.dart';
 import '../cubit/predictions_cubit.dart';
 import 'buy_credits_sheet.dart';
 import 'prediction_routes.dart';
-import 'predictions_home_page.dart' show predAreaTitle, predPeriodTitle;
+import 'predictions_home_page.dart'
+    show predAreaTitle, predAreas, predPeriodTitle;
 import '../../../../core/l10n/api_error_l10n.dart';
 
 class RequestPredictionPage extends StatefulWidget {
@@ -108,7 +109,7 @@ class _RequestPredictionPageState extends State<RequestPredictionPage> {
             spacing: 8,
             runSpacing: 8,
             children: [
-              for (final a in PredictionLabels.areaOrder)
+              for (final a in predAreas())
                 ChoiceChip(
                   label: Text(predAreaTitle(l, a)),
                   selected: _area == a,

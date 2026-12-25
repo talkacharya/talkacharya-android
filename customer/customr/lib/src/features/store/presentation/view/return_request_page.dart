@@ -10,6 +10,7 @@ import '../widgets/order_widgets.dart';
 import '../widgets/store_ui.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 /// `/store/orders/:id/lines/:lineId/return` — pops `true` once the request is filed.
 class ReturnRequestPage extends StatefulWidget {
   const ReturnRequestPage({
@@ -136,7 +137,7 @@ class _ReturnRequestPageState extends State<ReturnRequestPage> {
               onChanged: (v) => setState(() => _reason = v),
               child: Column(
                 children: [
-                  for (final r in kReturnReasons)
+                  for (final r in Masters.keys('return_reason', kReturnReasons))
                     RadioListTile<String>(
                       value: r,
                       title: Text(returnReasonLabel(context, r)),

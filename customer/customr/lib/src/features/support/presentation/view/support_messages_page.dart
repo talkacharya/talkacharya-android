@@ -19,14 +19,23 @@ const kSupportTopics = [
   'other',
 ];
 
-String supportTopicLabel(AppLocalizations l, String key) => switch (key) {
-  'payment' => l.supTopicPayment,
-  'consultation' => l.supTopicConsultation,
-  'order' => l.supTopicOrder,
-  'account' => l.supTopicAccount,
-  'app' => l.supTopicApp,
-  _ => l.supTopicOther,
-};
+String supportTopicLabel(AppLocalizations l, String key) => Masters.label(
+  'support_topic',
+  key,
+  language: l.localeName,
+  builtin: switch (key) {
+    'payment' => l.supTopicPayment,
+    'consultation' => l.supTopicConsultation,
+    'order' => l.supTopicOrder,
+    'account' => l.supTopicAccount,
+    'app' => l.supTopicApp,
+    'other' => l.supTopicOther,
+    _ => '',
+  },
+);
+
+/// The topics on offer now: the team's list, or the app's own.
+List<String> supportTopics() => Masters.keys('support_topic', kSupportTopics);
 
 IconData supportTopicIcon(String key) => switch (key) {
   'payment' => Icons.account_balance_wallet_rounded,
@@ -51,7 +60,7 @@ class SupportMessagesPage extends StatefulWidget {
 class _SupportMessagesPageState extends State<SupportMessagesPage> {
   final _api = getIt<SupportMessagesApi>();
   final _message = TextEditingController();
-  late String? _topic = kSupportTopics.contains(widget.topic)
+  late String? _topic = supportTopics().contains(widget.topic)
       ? widget.topic
       : null;
   SupportInbox? _inbox;
@@ -149,7 +158,7 @@ class _SupportMessagesPageState extends State<SupportMessagesPage> {
               crossAxisSpacing: 8,
               childAspectRatio: 1.15,
               children: [
-                for (final t in kSupportTopics)
+                for (final t in supportTopics())
                   _TopicTile(
                     label: supportTopicLabel(l, t),
                     icon: supportTopicIcon(t),

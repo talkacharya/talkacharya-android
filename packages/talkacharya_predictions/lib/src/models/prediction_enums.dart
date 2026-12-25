@@ -1,29 +1,37 @@
-/// Wire values match ``apps/predictions/models.py``.
-enum PredictionArea {
-  career,
-  marriageLove,
-  finance,
-  health,
-  education,
-  general;
+/// The part of life a prediction is about: a key of the `prediction_area` list,
+/// which the team may add to. The ones the app was built with have names here.
+///
+/// Every key has one instance ([fromWire]), so areas compare with `==` and can
+/// be matched in a `switch`.
+class PredictionArea {
+  const PredictionArea._(this.wire);
 
-  static PredictionArea fromWire(String v) => switch (v) {
-    'career' => PredictionArea.career,
-    'marriage_love' => PredictionArea.marriageLove,
-    'finance' => PredictionArea.finance,
-    'health' => PredictionArea.health,
-    'education' => PredictionArea.education,
-    _ => PredictionArea.general,
-  };
+  static const career = PredictionArea._('career');
+  static const marriageLove = PredictionArea._('marriage_love');
+  static const finance = PredictionArea._('finance');
+  static const health = PredictionArea._('health');
+  static const education = PredictionArea._('education');
+  static const general = PredictionArea._('general');
 
-  String get wire => switch (this) {
-    PredictionArea.career => 'career',
-    PredictionArea.marriageLove => 'marriage_love',
-    PredictionArea.finance => 'finance',
-    PredictionArea.health => 'health',
-    PredictionArea.education => 'education',
-    PredictionArea.general => 'general',
-  };
+  /// The ones the app was built with.
+  static const values = [
+    career,
+    marriageLove,
+    finance,
+    health,
+    education,
+    general,
+  ];
+
+  static final _known = {for (final a in values) a.wire: a};
+
+  static PredictionArea fromWire(String v) =>
+      v.isEmpty ? general : _known.putIfAbsent(v, () => PredictionArea._(v));
+
+  final String wire;
+
+  @override
+  String toString() => 'PredictionArea($wire)';
 }
 
 enum PredictionPeriod {

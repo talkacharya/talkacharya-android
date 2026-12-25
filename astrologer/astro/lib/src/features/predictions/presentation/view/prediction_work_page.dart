@@ -11,6 +11,8 @@ import '../../data/predictions_repository.dart';
 import '../cubit/prediction_work_cubit.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+import 'predictions_queue_page.dart' show predictionAreaTitle;
+
 class PredictionWorkPage extends StatelessWidget {
   const PredictionWorkPage({required this.id, super.key});
   final String id;
@@ -94,7 +96,7 @@ class _ViewState extends State<_View> {
   Widget build(BuildContext context) {
     final l = context.l10n;
     return BlocConsumer<PredictionWorkCubit, PredictionWorkState>(
-        listenWhen: (a, b) => a.error != b.error && b.error != null,
+      listenWhen: (a, b) => a.error != b.error && b.error != null,
       listener: (context, state) => ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(state.error!))),
@@ -115,49 +117,49 @@ class _ViewState extends State<_View> {
             _hydrate(p);
             final canEdit = p.claimedAt != null && !p.status.isDelivered;
             return [
-                _Meta(prediction: p),
-                const SizedBox(height: 12),
-                _BriefCard(brief: p.factorBrief),
-                const SizedBox(height: 16),
-                TextField(
-                  controller: _title,
-                  enabled: canEdit,
-                  decoration: InputDecoration(
-                    labelText: l.predWorkTitleField,
-                    border: const OutlineInputBorder(),
+              _Meta(prediction: p),
+              const SizedBox(height: 12),
+              _BriefCard(brief: p.factorBrief),
+              const SizedBox(height: 16),
+              TextField(
+                controller: _title,
+                enabled: canEdit,
+                decoration: InputDecoration(
+                  labelText: l.predWorkTitleField,
+                  border: const OutlineInputBorder(),
+                ),
+                onChanged: (_) => _autosave(),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _body,
+                enabled: canEdit,
+                minLines: 10,
+                maxLines: null,
+                decoration: InputDecoration(
+                  labelText: l.predWorkBodyField,
+                  alignLabelWithHint: true,
+                  border: const OutlineInputBorder(),
+                ),
+                onChanged: (_) {
+                  setState(() {});
+                  _autosave();
+                },
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Text(
+                    l.predWorkWords(_words),
+                    style: Theme.of(context).textTheme.labelMedium,
                   ),
-                  onChanged: (_) => _autosave(),
-                ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _body,
-                  enabled: canEdit,
-                  minLines: 10,
-                  maxLines: null,
-                  decoration: InputDecoration(
-                    labelText: l.predWorkBodyField,
-                    alignLabelWithHint: true,
-                    border: const OutlineInputBorder(),
-                  ),
-                  onChanged: (_) {
-                    setState(() {});
-                    _autosave();
-                  },
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Text(
-                      l.predWorkWords(_words),
-                      style: Theme.of(context).textTheme.labelMedium,
-                    ),
-                    const Spacer(),
-                    if (state.saving)
-                      Text(l.predWorkSaving)
-                    else if (state.savedAt != null)
-                      Text(l.predWorkSaved),
-                  ],
-                ),
+                  const Spacer(),
+                  if (state.saving)
+                    Text(l.predWorkSaving)
+                  else if (state.savedAt != null)
+                    Text(l.predWorkSaved),
+                ],
+              ),
             ];
           },
         ),
@@ -215,9 +217,7 @@ class _DeliverBar extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         child: FilledButton(
           onPressed: state.saving ? null : onDeliver,
-          style: FilledButton.styleFrom(
-            minimumSize: const Size.fromHeight(52),
-          ),
+          style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
           child: Text(context.l10n.predWorkDeliver),
         ),
       ),
@@ -238,7 +238,7 @@ class _Meta extends StatelessWidget {
         const SizedBox(width: 8),
         Expanded(
           child: Text(
-            '${PredictionLabels.areaTitle(prediction.area)} · '
+            '${predictionAreaTitle(context, prediction.area)} · '
             '${PredictionLabels.periodTitle(prediction.period)}',
             style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
           ),

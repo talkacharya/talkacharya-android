@@ -11,6 +11,7 @@ import '../../data/predictions_repository.dart';
 import '../cubit/predictions_queue_cubit.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 class PredictionsQueuePage extends StatelessWidget {
   const PredictionsQueuePage({super.key});
 
@@ -92,7 +93,7 @@ class _QueueTile extends StatelessWidget {
           ),
         ),
         title: Text(
-          '${PredictionLabels.areaTitle(prediction.area)} · '
+          '${predictionAreaTitle(context, prediction.area)} · '
           '${PredictionLabels.periodTitle(prediction.period)}',
           style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13.5),
         ),
@@ -112,3 +113,12 @@ class _QueueTile extends StatelessWidget {
     );
   }
 }
+
+/// The area's name: the team's, once they changed or added it, else the app's.
+String predictionAreaTitle(BuildContext context, PredictionArea area) =>
+    Masters.label(
+      'prediction_area',
+      area.wire,
+      language: Localizations.localeOf(context).languageCode,
+      builtin: PredictionLabels.areaTitle(area),
+    );

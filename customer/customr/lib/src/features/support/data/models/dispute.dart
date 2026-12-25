@@ -1,20 +1,24 @@
 import 'package:equatable/equatable.dart';
 
-/// What went wrong — mirrors backend `DisputeType`.
-enum DisputeType {
-  billing('billing'),
-  quality('quality'),
-  conduct('conduct'),
-  noShow('no_show'),
-  technical('technical');
-
+/// What went wrong: a key of the `report_type` list, which the team may add to
+/// (see `Masters`). The ones the app was built with have names here.
+class DisputeType extends Equatable {
   const DisputeType(this.wire);
+
+  static const billing = DisputeType('billing');
+  static const quality = DisputeType('quality');
+  static const conduct = DisputeType('conduct');
+  static const noShow = DisputeType('no_show');
+  static const technical = DisputeType('technical');
+  static const builtin = [billing, quality, conduct, noShow, technical];
+
   final String wire;
 
-  static DisputeType parse(String? s) => DisputeType.values.firstWhere(
-    (t) => t.wire == s,
-    orElse: () => DisputeType.quality,
-  );
+  static DisputeType parse(String? s) =>
+      s == null || s.isEmpty ? quality : DisputeType(s);
+
+  @override
+  List<Object?> get props => [wire];
 }
 
 /// Backend `DisputeStatus`. `open` + `investigating` are "in progress".

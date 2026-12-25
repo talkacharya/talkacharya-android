@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../../../core/l10n/l10n.dart';
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 /// Initials in a gradient circle, optionally ringed (for overlapping stacks).
 class PersonAvatar extends StatelessWidget {
   const PersonAvatar({
@@ -151,7 +152,8 @@ class GradientCta extends StatelessWidget {
           // completes — no permanent compositing layer at opacity 1.0 (enabled).
           tween: Tween(end: enabled ? 1.0 : 0.5),
           duration: const Duration(milliseconds: 200),
-          builder: (_, opacity, child) => Opacity(opacity: opacity, child: child!),
+          builder: (_, opacity, child) =>
+              Opacity(opacity: opacity, child: child!),
           child: Material(
             borderRadius: BorderRadius.circular(18),
             clipBehavior: Clip.antiAlias,
@@ -243,15 +245,24 @@ class HeartsPainter extends CustomPainter {
 
 // --- copy helpers ------------------------------------------------------------------
 
-String relationLabel(AppLocalizations l, String relation) => switch (relation) {
-  'self' => l.matchRelSelf,
-  'spouse' => l.matchRelPartner,
-  'child' => l.matchRelChild,
-  'parent' => l.matchRelParent,
-  'sibling' => l.matchRelSibling,
-  'friend' => l.matchRelFriend,
-  _ => '',
-};
+String relationLabel(AppLocalizations l, String relation) {
+  // "Someone else" says nothing next to a name, so it is left out.
+  if (relation.isEmpty || relation == 'other') return '';
+  return Masters.label(
+    'relation',
+    relation,
+    language: l.localeName,
+    builtin: switch (relation) {
+      'self' => l.matchRelSelf,
+      'spouse' => l.matchRelPartner,
+      'child' => l.matchRelChild,
+      'parent' => l.matchRelParent,
+      'sibling' => l.matchRelSibling,
+      'friend' => l.matchRelFriend,
+      _ => '',
+    },
+  );
+}
 
 String verdictLabel(AppLocalizations l, String key) => switch (key) {
   'excellent' => l.matchVerdictExcellent,

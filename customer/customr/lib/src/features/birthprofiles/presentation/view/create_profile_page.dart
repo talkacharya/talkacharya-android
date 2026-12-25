@@ -8,16 +8,37 @@ import '../../data/models/place.dart';
 import '../bloc/birth_profiles_cubit.dart';
 import 'widgets/place_search_field.dart';
 import '../../../../core/network/friendly_error.dart';
+import 'package:talkacharya_ui/talkacharya_ui.dart';
 
-const _relations = [
-  ('self', 'Myself'),
-  ('spouse', 'Spouse / partner'),
-  ('child', 'Child'),
-  ('parent', 'Parent'),
-  ('sibling', 'Sibling'),
-  ('friend', 'Friend'),
-  ('other', 'Someone else'),
-];
+const _relations = {
+  'self': 'Myself',
+  'spouse': 'Spouse / partner',
+  'child': 'Child',
+  'parent': 'Parent',
+  'sibling': 'Sibling',
+  'friend': 'Friend',
+  'other': 'Someone else',
+};
+
+/// The relations on offer now, with their names; [keep] stays pickable even if
+/// the team has since switched it off (it is what this profile has).
+List<(String, String)> _relationChoices(String language, {String? keep}) {
+  final keys = Masters.keys('relation', _relations.keys.toList());
+  return [
+    for (final key in [...keys, if (keep != null && !keys.contains(keep)) keep])
+      (
+        key,
+        Masters.label(
+          'relation',
+          key,
+          language: language,
+          // This page is in English throughout; Hindi names come with the list.
+          builtin: language == 'hi' ? '' : (_relations[key] ?? ''),
+        ),
+      ),
+  ];
+}
+
 const _genders = [('male', 'Male'), ('female', 'Female'), ('other', 'Other')];
 
 /// Birth-profile form — creates a new profile, or edits an existing one when
@@ -103,9 +124,7 @@ class _CreateProfilePageState extends State<CreateProfilePage> {
     setState(() {
       _label.text = p.label;
       _fullName.text = p.fullName;
-      _relation = _relations.any((r) => r.$1 == p.relation)
-          ? p.relation
-          : 'other';
+      _relation = p.relation.isEmpty ? 'other' : p.relation;
       _gender = _genders.any((g) => g.$1 == p.gender) ? p.gender : 'other';
       _birthDate = DateTime.tryParse(p.birthDate);
       final t = p.birthTime;
@@ -222,6 +241,10 @@ class _CreateProfilePageState extends State<CreateProfilePage> {
     }
 
     final df = _birthDate;
+    final choices = _relationChoices(
+      Localizations.localeOf(context).languageCode,
+      keep: _relation,
+    );
     return Scaffold(
       appBar: AppBar(title: Text(title)),
       body: Form(
@@ -234,14 +257,14 @@ class _CreateProfilePageState extends State<CreateProfilePage> {
             Wrap(
               spacing: 8,
               children: [
-                for (final (value, text) in _relations)
+                for (final (value, text) in choices)
                   ChoiceChip(
                     label: Text(text),
                     selected: _relation == value,
                     onSelected: (_) => setState(() {
                       _relation = value;
                       if (_label.text.trim().isEmpty ||
-                          _relations.any((r) => r.$2 == _label.text)) {
+                          choices.any((r) => r.$2 == _label.text)) {
                         _label.text = text;
                       }
                     }),

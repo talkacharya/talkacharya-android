@@ -21,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 class _MockRepo extends Mock implements SupportRepository {}
 
 class _MockConfig extends Mock implements ConfigRepository {}
@@ -100,9 +101,10 @@ void main() {
       ]);
     });
 
-    test('unknown values fall back safely', () {
+    test('a type added later is kept, and the rest falls back safely', () {
       final d = Dispute.fromJson({'id': 'x', 'type': 'weird', 'status': '?'});
-      expect(d.type, DisputeType.quality);
+      expect(d.type, const DisputeType('weird'));
+      expect(DisputeType.parse(null), DisputeType.quality);
       expect(d.status, DisputeStatus.open);
       expect(d.refunded, isFalse);
       expect(DisputeType.parse('no_show'), DisputeType.noShow);

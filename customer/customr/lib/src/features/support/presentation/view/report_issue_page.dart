@@ -14,6 +14,7 @@ import '../widgets/dispute_ui.dart';
 import '../../../../core/utils/haptic_service.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 /// "Report a problem" for one session (`/consultations/:id/report`).
 class ReportIssuePage extends StatefulWidget {
   const ReportIssuePage({super.key});
@@ -124,7 +125,7 @@ class _ReportIssuePageState extends State<ReportIssuePage> {
             ),
           ),
         ),
-        for (final type in DisputeType.values)
+        for (final type in DisputeTypeUi.offered())
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: _TypeTile(
@@ -344,12 +345,13 @@ class _TypeTile extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      Text(
-                        type.hint(l),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: context.brand.inkMuted,
+                      if (type.hint(l).isNotEmpty)
+                        Text(
+                          type.hint(l),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: context.brand.inkMuted,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                 ),

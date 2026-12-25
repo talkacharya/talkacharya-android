@@ -1,5 +1,6 @@
 library talkacharya_ui;
 
+export 'src/masters.dart';
 export 'src/theme/brand_colors.dart';
 export 'src/theme/astro_palette.dart';
 export 'src/widgets/app_bottom_sheet.dart';

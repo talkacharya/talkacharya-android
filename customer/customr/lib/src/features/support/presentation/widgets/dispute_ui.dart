@@ -5,39 +5,62 @@ import '../../../../core/l10n/l10n.dart';
 import '../../data/models/dispute.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 /// Labels, icons and colours for reports — one place so the hub, the form and
 /// the detail page always describe a report the same way.
 extension DisputeTypeUi on DisputeType {
-  String label(AppLocalizations l) => switch (this) {
-    DisputeType.billing => l.reportTypeBilling,
-    DisputeType.quality => l.reportTypeQuality,
-    DisputeType.conduct => l.reportTypeConduct,
-    DisputeType.noShow => l.reportTypeNoShow,
-    DisputeType.technical => l.reportTypeTechnical,
+  /// The types on offer now: the team's list, or the app's own.
+  static List<DisputeType> offered() => [
+    for (final key in Masters.keys('report_type', [
+      for (final t in DisputeType.builtin) t.wire,
+    ]))
+      DisputeType(key),
+  ];
+
+  String label(AppLocalizations l) => Masters.label(
+    'report_type',
+    wire,
+    language: l.localeName,
+    builtin: switch (wire) {
+      'billing' => l.reportTypeBilling,
+      'quality' => l.reportTypeQuality,
+      'conduct' => l.reportTypeConduct,
+      'no_show' => l.reportTypeNoShow,
+      'technical' => l.reportTypeTechnical,
+      _ => '',
+    },
+  );
+
+  String hint(AppLocalizations l) => Masters.hint(
+    'report_type',
+    wire,
+    language: l.localeName,
+    builtin: switch (wire) {
+      'billing' => l.reportTypeBillingHint,
+      'quality' => l.reportTypeQualityHint,
+      'conduct' => l.reportTypeConductHint,
+      'no_show' => l.reportTypeNoShowHint,
+      'technical' => l.reportTypeTechnicalHint,
+      _ => '',
+    },
+  );
+
+  IconData get icon => switch (wire) {
+    'billing' => Icons.receipt_long_rounded,
+    'quality' => Icons.sentiment_dissatisfied_rounded,
+    'conduct' => Icons.report_gmailerrorred_rounded,
+    'no_show' => Icons.person_off_rounded,
+    'technical' => Icons.wifi_off_rounded,
+    _ => Icons.flag_rounded,
   };
 
-  String hint(AppLocalizations l) => switch (this) {
-    DisputeType.billing => l.reportTypeBillingHint,
-    DisputeType.quality => l.reportTypeQualityHint,
-    DisputeType.conduct => l.reportTypeConductHint,
-    DisputeType.noShow => l.reportTypeNoShowHint,
-    DisputeType.technical => l.reportTypeTechnicalHint,
-  };
-
-  IconData get icon => switch (this) {
-    DisputeType.billing => Icons.receipt_long_rounded,
-    DisputeType.quality => Icons.sentiment_dissatisfied_rounded,
-    DisputeType.conduct => Icons.report_gmailerrorred_rounded,
-    DisputeType.noShow => Icons.person_off_rounded,
-    DisputeType.technical => Icons.wifi_off_rounded,
-  };
-
-  AstroHue get hue => switch (this) {
-    DisputeType.billing => AstroPalette.money,
-    DisputeType.quality => AstroPalette.career,
-    DisputeType.conduct => AstroPalette.love,
-    DisputeType.noShow => AstroPalette.fire,
-    DisputeType.technical => AstroPalette.air,
+  AstroHue get hue => switch (wire) {
+    'billing' => AstroPalette.money,
+    'quality' => AstroPalette.career,
+    'conduct' => AstroPalette.love,
+    'no_show' => AstroPalette.fire,
+    'technical' => AstroPalette.air,
+    _ => AstroPalette.water,
   };
 }
 

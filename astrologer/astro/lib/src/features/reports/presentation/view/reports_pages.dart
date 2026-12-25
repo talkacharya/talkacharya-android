@@ -46,14 +46,20 @@ String _stageLabel(AppLocalizations l, _Stage s) => switch (s) {
   _Stage.decidedAgainst => l.reportsDecided,
 };
 
-String _typeLabel(AppLocalizations l, String type) => switch (type) {
-  'billing' => l.reportsTypeBilling,
-  'conduct' => l.reportsTypeConduct,
-  'quality' => l.reportsTypeQuality,
-  'no_show' => l.reportsTypeNoShow,
-  'technical' => l.reportsTypeTechnical,
-  _ => l.reportsTypeOther,
-};
+String _typeLabel(AppLocalizations l, String type) => Masters.label(
+  'report_type',
+  type,
+  language: l.localeName,
+  builtin: switch (type) {
+    'billing' => l.reportsTypeBilling,
+    'conduct' => l.reportsTypeConduct,
+    'quality' => l.reportsTypeQuality,
+    'no_show' => l.reportsTypeNoShow,
+    'technical' => l.reportsTypeTechnical,
+    '' => l.reportsTypeOther,
+    _ => '',
+  },
+);
 
 IconData _typeIcon(String type) => switch (type) {
   'billing' => Icons.receipt_long_rounded,

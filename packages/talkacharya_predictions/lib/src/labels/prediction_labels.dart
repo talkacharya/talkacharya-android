@@ -23,15 +23,19 @@ class PredictionLabels {
     PredictionArea.health => 'Health & energy',
     PredictionArea.education => 'Study & learning',
     PredictionArea.general => 'Life overview',
+    _ => '',
   };
 
   static String areaBlurb(PredictionArea a) => switch (a) {
-    PredictionArea.career => 'Direction, changes, recognition and timing at work.',
-    PredictionArea.marriageLove => 'Relationships, commitment and the road ahead.',
+    PredictionArea.career =>
+      'Direction, changes, recognition and timing at work.',
+    PredictionArea.marriageLove =>
+      'Relationships, commitment and the road ahead.',
     PredictionArea.finance => 'Earning, saving, investments and money flow.',
     PredictionArea.health => 'Vitality, stress and what to look after.',
     PredictionArea.education => 'Focus, exams, admissions and results.',
     PredictionArea.general => 'The main themes across every area of life.',
+    _ => '',
   };
 
   static IconData areaIcon(PredictionArea a) => switch (a) {
@@ -41,6 +45,7 @@ class PredictionLabels {
     PredictionArea.health => Icons.monitor_heart_outlined,
     PredictionArea.education => Icons.school_outlined,
     PredictionArea.general => Icons.auto_awesome_outlined,
+    _ => Icons.auto_awesome_outlined,
   };
 
   static String periodTitle(PredictionPeriod p) => switch (p) {

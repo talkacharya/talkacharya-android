@@ -9,6 +9,7 @@ import 'buy_credits_sheet.dart';
 import 'prediction_routes.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 class PredictionsHomePage extends StatefulWidget {
   const PredictionsHomePage({super.key});
 
@@ -192,10 +193,7 @@ class _AreaGrid extends StatelessWidget {
       mainAxisSpacing: 10,
       crossAxisSpacing: 10,
       childAspectRatio: 1.7,
-      children: [
-        for (final area in PredictionLabels.areaOrder)
-          _AreaTile(area: area, l: l),
-      ],
+      children: [for (final area in predAreas()) _AreaTile(area: area, l: l)],
     );
   }
 }
@@ -259,14 +257,28 @@ class _EmptyList extends StatelessWidget {
 
 // --- label helpers (engine enum -> localised) --------------------------
 
-String predAreaTitle(AppLocalizations l, PredictionArea a) => switch (a) {
-  PredictionArea.career => l.predAreaCareer,
-  PredictionArea.marriageLove => l.predAreaMarriage,
-  PredictionArea.finance => l.predAreaFinance,
-  PredictionArea.health => l.predAreaHealth,
-  PredictionArea.education => l.predAreaEducation,
-  PredictionArea.general => l.predAreaGeneral,
-};
+String predAreaTitle(AppLocalizations l, PredictionArea a) => Masters.label(
+  'prediction_area',
+  a.wire,
+  language: l.localeName,
+  builtin: switch (a) {
+    PredictionArea.career => l.predAreaCareer,
+    PredictionArea.marriageLove => l.predAreaMarriage,
+    PredictionArea.finance => l.predAreaFinance,
+    PredictionArea.health => l.predAreaHealth,
+    PredictionArea.education => l.predAreaEducation,
+    PredictionArea.general => l.predAreaGeneral,
+    _ => '',
+  },
+);
+
+/// The areas on offer now: the team's list, or the app's own.
+List<PredictionArea> predAreas() => [
+  for (final key in Masters.keys('prediction_area', [
+    for (final a in PredictionLabels.areaOrder) a.wire,
+  ]))
+    PredictionArea.fromWire(key),
+];
 
 String predPeriodTitle(AppLocalizations l, PredictionPeriod p) => switch (p) {
   PredictionPeriod.month => l.predPeriodMonth,

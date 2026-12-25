@@ -7,6 +7,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../constants/api_paths.dart';
 import 'remote_config.dart';
 import 'package:talkacharya_sounds/talkacharya_sounds.dart';
+import 'package:talkacharya_ui/talkacharya_ui.dart' show Masters;
 
 /// Fetches and caches [RemoteConfig]. [prime] is awaited during bootstrap; it
 /// never throws — on failure it falls back to the cached copy, then to
@@ -96,7 +97,9 @@ class ConfigRepository extends ChangeNotifier {
     try {
       final raw = await _storage.read(key: _cacheKey);
       if (raw != null && raw.isNotEmpty) {
-        _value = RemoteConfig.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+        final data = jsonDecode(raw) as Map<String, dynamic>;
+        _value = RemoteConfig.fromJson(data);
+        Masters.load(data['masters']);
         notifyListeners();
       }
     } catch (e) {
@@ -110,6 +113,7 @@ class ConfigRepository extends ChangeNotifier {
       final data = res.data;
       if (res.statusCode == 200 && data != null) {
         _value = RemoteConfig.fromJson(data);
+        Masters.load(data['masters']);
         await _storage.write(key: _cacheKey, value: jsonEncode(data));
         notifyListeners();
       }

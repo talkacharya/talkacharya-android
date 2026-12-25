@@ -8,6 +8,7 @@ import '../cubit/store_payment.dart';
 import 'store_ui.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 /// Payer details for the Razorpay sheet, from the signed-in customer.
 PayerInfo storePayer(BuildContext context) {
   final user = context.read<AuthBloc>().state.user;
@@ -80,15 +81,21 @@ String shipmentLabel(BuildContext context, String status) {
 
 String returnReasonLabel(BuildContext context, String reason) {
   final l = context.l10n;
-  return switch (reason) {
-    'damaged' => l.storeReasonDamaged,
-    'wrong_item' => l.storeReasonWrongItem,
-    'not_as_described' => l.storeReasonNotAsDescribed,
-    'authenticity_concern' => l.storeReasonAuthenticity,
-    'size_issue' => l.storeReasonSize,
-    'changed_mind' => l.storeReasonChangedMind,
-    _ => l.storeReasonOther,
-  };
+  return Masters.label(
+    'return_reason',
+    reason,
+    language: l.localeName,
+    builtin: switch (reason) {
+      'damaged' => l.storeReasonDamaged,
+      'wrong_item' => l.storeReasonWrongItem,
+      'not_as_described' => l.storeReasonNotAsDescribed,
+      'authenticity_concern' => l.storeReasonAuthenticity,
+      'size_issue' => l.storeReasonSize,
+      'changed_mind' => l.storeReasonChangedMind,
+      'other' => l.storeReasonOther,
+      _ => '',
+    },
+  );
 }
 
 /// "Label ........ ₹123" row for bill summaries.
