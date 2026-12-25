@@ -11,6 +11,7 @@ import '../cubit/order_cubits.dart';
 import '../widgets/order_widgets.dart';
 import '../widgets/store_ui.dart';
 
+import 'package:talkacharya_chat/talkacharya_chat.dart' show BookingChatButton;
 import 'package:talkacharya_ui/talkacharya_ui.dart';
 
 /// `/store/orders` (`?tab=poojas` opens the bookings tab).
@@ -259,6 +260,9 @@ class _BookingsTab extends StatelessWidget {
             separatorBuilder: (_, _) => const SizedBox(height: 10),
             itemBuilder: (context, i) => BookingCard(
               booking: list[i],
+              onChatClosed: () {
+                if (!cubit.isClosed) cubit.loadBookings();
+              },
               onTap: list[i].orderId.isEmpty
                   ? null
                   : () => context.push(Routes.storeOrder(list[i].orderId)),
@@ -275,12 +279,16 @@ class BookingCard extends StatelessWidget {
   const BookingCard({
     required this.booking,
     this.onTap,
+    this.onChatClosed,
     this.showTitle = true,
     super.key,
   });
 
   final ServiceBooking booking;
   final VoidCallback? onTap;
+
+  /// Back from the chat: the unread count has moved.
+  final VoidCallback? onChatClosed;
   final bool showTitle;
 
   @override
@@ -320,6 +328,14 @@ class BookingCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    if (b.sessionSummary.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        child: Text(
+                          b.sessionSummary,
+                          style: theme.textTheme.bodyMedium,
                         ),
                       ),
                     // Who performs it, and whose suggestion it was booked on.
@@ -366,6 +382,18 @@ class BookingCard extends StatelessWidget {
                           ),
                       ],
                     ),
+                    if (b.hasChat)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: BookingChatButton(
+                          isOpen: b.chatOpen,
+                          unread: b.chatUnread,
+                          onPressed: () async {
+                            await context.push(Routes.storeBookingChat(b.id));
+                            onChatClosed?.call();
+                          },
+                        ),
+                      ),
                   ],
                 ),
               ),

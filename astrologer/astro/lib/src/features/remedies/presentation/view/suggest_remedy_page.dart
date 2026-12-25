@@ -14,6 +14,7 @@ import '../../../consultations/data/consultation_api.dart';
 import '../../../consultations/data/models/consultation.dart';
 import '../../../my_store/data/my_store_models.dart';
 import '../../data/remedies_api.dart';
+import 'instant_remedies.dart';
 import 'own_listings_picker.dart';
 import 'remedies_page.dart';
 
@@ -207,6 +208,25 @@ class _SuggestRemedyPageState extends State<SuggestRemedyPage> {
               label: Text(l.remedySourceMine),
               selected: _own,
               onSelected: (_) => setState(() => _own = true),
+            ),
+            ActionChip(
+              avatar: const Icon(Icons.bolt_rounded, size: 18),
+              label: const Text('Instant remedy'),
+              onPressed: _consultationId == null
+                  ? null
+                  : () async {
+                      final sent = await Navigator.of(context).push<bool>(
+                        MaterialPageRoute(
+                          builder: (_) => InstantRemedies(
+                            consultationId: _consultationId,
+                            customerName: _customerName,
+                          ),
+                        ),
+                      );
+                      if (sent == true && context.mounted) {
+                        Navigator.of(context).pop(true);
+                      }
+                    },
             ),
           ],
         ),

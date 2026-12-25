@@ -1,6 +1,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'chat_enums.dart';
+import 'remedy_offer.dart';
 
 part 'chat_message.freezed.dart';
 
@@ -170,6 +171,19 @@ abstract class ChatMessage with _$ChatMessage {
   /// A birth profile or match the customer shared, drawn as a card rather than
   /// a grey system line.
   bool get isKundaliRef => type == 'kundali_ref';
+
+  /// A remedy the astrologer suggested, drawn as a card.
+  bool get isRemedyRef => type == 'remedy_ref';
+
+  /// Anything drawn as a card: it stands alone, and can be quoted.
+  bool get isCard => isKundaliRef || isRemedyRef;
+
+  RemedyOffer? get remedy {
+    final raw = meta['remedy'];
+    return isRemedyRef && raw is Map
+        ? RemedyOffer.fromMap(raw.cast<String, dynamic>())
+        : null;
+  }
 
   /// The shared person's summary, carried on the message so the card renders
   /// without a second fetch.

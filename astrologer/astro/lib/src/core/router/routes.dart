@@ -78,6 +78,8 @@ class Routes {
   static const myStoreNewListing = '/my-store/listings/new';
   static String myStoreListing(String id) => '/my-store/listings/$id';
   static String myStoreOrder(String id) => '/my-store/orders/$id';
+  static String bookingCall(String id) => '/my-store/calls/$id';
+  static String bookingChat(String id) => '/my-store/bookings/$id/chat';
   static String assistantRoom(String id) => '/assistant/$id';
   static const quickReplies = '/quick-replies';
   static const calendar = '/calendar';

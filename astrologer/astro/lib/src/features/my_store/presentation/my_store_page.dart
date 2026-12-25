@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:talkacharya_chat/talkacharya_chat.dart' show BookingChatButton;
 import 'package:talkacharya_ui/talkacharya_ui.dart';
 
 import '../../../core/di/service_locator.dart';
@@ -14,6 +15,7 @@ import '../../../shared/widgets/settings_widgets.dart';
 import '../data/my_store_api.dart';
 import '../data/my_store_models.dart';
 import 'my_store_widgets.dart';
+import 'close_booking.dart';
 
 /// `/my-store` — the astrologer's own shop: set it up once, then their listings,
 /// the orders that come in for them, and the services customers booked.
@@ -169,13 +171,13 @@ class _MyStorePageState extends State<MyStorePage>
           onRefresh: _load,
           onOpen: (item) => _open(Routes.myStoreListing(item.id)),
         ),
-        _OrdersTab(
+        SellerOrdersTab(
           setup: setup,
           items: _orders,
           onRefresh: _load,
           onOpen: (o) => _open(Routes.myStoreOrder(o.id)),
         ),
-        _BookingsTab(
+        SellerBookingsTab(
           setup: setup,
           items: _bookings,
           onRefresh: _load,
@@ -342,8 +344,9 @@ class _ListingsTab extends StatelessWidget {
   }
 }
 
-class _OrdersTab extends StatelessWidget {
-  const _OrdersTab({
+class SellerOrdersTab extends StatelessWidget {
+  const SellerOrdersTab({
+    super.key,
     required this.setup,
     required this.items,
     required this.onRefresh,
@@ -472,8 +475,9 @@ class _OrdersTab extends StatelessWidget {
   }
 }
 
-class _BookingsTab extends StatefulWidget {
-  const _BookingsTab({
+class SellerBookingsTab extends StatefulWidget {
+  const SellerBookingsTab({
+    super.key,
     required this.setup,
     required this.items,
     required this.onRefresh,
@@ -486,10 +490,10 @@ class _BookingsTab extends StatefulWidget {
   final MyStoreApi api;
 
   @override
-  State<_BookingsTab> createState() => _BookingsTabState();
+  State<SellerBookingsTab> createState() => SellerBookingsTabState();
 }
 
-class _BookingsTabState extends State<_BookingsTab> {
+class SellerBookingsTabState extends State<SellerBookingsTab> {
   String? _busy;
 
   Future<void> _run(String id, Future<void> Function() action) async {
@@ -594,6 +598,7 @@ class _BookingsTabState extends State<_BookingsTab> {
                         ),
                       ],
                     ),
+                    if (b.customerName.isNotEmpty) Text(b.customerName),
                     if (b.scheduledFor != null)
                       Text(
                         l.msBookingFor(TimeFormat.day(l, b.scheduledFor!)),
@@ -609,7 +614,41 @@ class _BookingsTabState extends State<_BookingsTab> {
                           style: theme.textTheme.bodySmall,
                         ),
                     ],
+                    if (b.hasChat) ...[
+                      const SizedBox(height: 10),
+                      BookingChatButton(
+                        isOpen: b.chatOpen,
+                        unread: b.chatUnread,
+                        onPressed: () async {
+                          await context.push(Routes.bookingChat(b.id));
+                          if (mounted) await widget.onRefresh();
+                        },
+                      ),
+                    ],
                     if (b.isOpen) ...[
+                      const SizedBox(height: 10),
+                      FilledButton.icon(
+                        onPressed: _busy != null
+                            ? null
+                            : () async {
+                                final closed = await Navigator.of(context)
+                                    .push<bool>(
+                                      MaterialPageRoute(
+                                        builder: (_) => CloseBooking(
+                                          booking: b,
+                                          api: widget.api,
+                                        ),
+                                      ),
+                                    );
+                                if (closed == true && mounted) {
+                                  await widget.onRefresh();
+                                }
+                              },
+                        icon: const Icon(Icons.rate_review_outlined),
+                        label: const Text('Close with feedback'),
+                      ),
+                    ],
+                    if (b.isOpen && !widget.api.instant) ...[
                       const SizedBox(height: 10),
                       Row(
                         children: [

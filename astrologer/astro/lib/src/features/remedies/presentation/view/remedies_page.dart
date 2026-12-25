@@ -11,6 +11,7 @@ import '../../../../core/util/time_format.dart';
 import '../../../../shared/widgets/settings_widgets.dart';
 import '../../../performance/presentation/widgets/perf_format.dart';
 import '../../data/remedies_api.dart';
+import 'instant_remedies.dart';
 import 'recommended_sales_page.dart';
 
 /// Label + colour for where a suggestion has got to.
@@ -150,10 +151,36 @@ class _RemediesPageState extends State<RemediesPage> {
       subtitle: _free ? l.adviceListSubtitle : l.remediesSubtitle,
       onRefresh: _load,
       bottomBar: StickyActionBar(
-        child: BusyButton(
-          label: _free ? l.adviceTitle : l.remediesSuggest,
-          icon: Icons.add_rounded,
-          onPressed: _suggest,
+        child: Row(
+          children: [
+            if (!_free) ...[
+              Expanded(
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.bolt_rounded),
+                  label: const Text(
+                    'Instant remedies',
+                    textAlign: TextAlign.center,
+                  ),
+                  onPressed: () async {
+                    await Navigator.of(context).push<void>(
+                      MaterialPageRoute(
+                        builder: (_) => const InstantRemedies(),
+                      ),
+                    );
+                    if (mounted) await _load();
+                  },
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Expanded(
+              child: BusyButton(
+                label: _free ? l.adviceTitle : l.remediesSuggest,
+                icon: Icons.add_rounded,
+                onPressed: _suggest,
+              ),
+            ),
+          ],
         ),
       ),
       children: [

@@ -102,6 +102,8 @@ import '../../features/store/presentation/cubit/product_list_cubit.dart';
 import '../../features/store/presentation/cubit/store_home_cubit.dart';
 import '../../features/store/presentation/cubit/store_payment.dart';
 import '../../features/store/presentation/view/addresses_pages.dart';
+import '../../features/store/presentation/view/booking_call_route.dart';
+import '../../features/store/presentation/view/booking_chat_page.dart';
 import '../../features/store/presentation/view/cart_page.dart';
 import '../../features/store/presentation/view/checkout_page.dart';
 import '../../features/store/presentation/view/collection_page.dart';
@@ -833,6 +835,23 @@ GoRouter buildRouter(AuthBloc authBloc, ActiveProfileStore profileStore) {
                         ],
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'calls/:id',
+                    parentNavigatorKey: _rootKey,
+                    builder: (_, s) => BookingCallRoute(
+                      key: ValueKey('booking-call-${s.pathParameters['id']}'),
+                      callId: s.pathParameters['id']!,
+                      answer: s.uri.queryParameters['answer'] == '1',
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'bookings/:id/chat',
+                    parentNavigatorKey: _rootKey,
+                    builder: (_, s) => BookingChatPage(
+                      key: ValueKey('booking-chat-${s.pathParameters['id']}'),
+                      bookingId: s.pathParameters['id']!,
+                    ),
                   ),
                   GoRoute(
                     path: 'consults',

@@ -132,6 +132,9 @@ class Routes {
   static const storeAddressNew = '/store/addresses/new';
   static const storeOrders = '/store/orders';
   static const storePoojaBookings = '/store/orders?tab=poojas';
+  static String bookingCall(String id, {bool answer = false}) =>
+      '/store/calls/$id${answer ? '?answer=1' : ''}';
+  static String storeBookingChat(String id) => '/store/bookings/$id/chat';
 
   /// [placed] shows the "order placed" celebration on arrival from checkout.
   static String storeOrder(String id, {bool placed = false}) =>

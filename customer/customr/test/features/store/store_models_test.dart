@@ -145,7 +145,7 @@ void main() {
               'id': 'l1',
               'product_title': 'Rudrabhishek',
               'fulfilment': 'service',
-              'booking': {'id': 'b1', 'status': 'confirmed', 'proofs': []},
+              'booking': {'id': 'b1', 'status': 'confirmed', 'proofs': [], 'session_summary':'Pooja completed'},
             },
           ],
         },
@@ -157,6 +157,7 @@ void main() {
       expect(order.canCancel, isTrue);
       expect(order.payment!.toGatewayOrder().gatewayOrderId, 'order_1');
       expect(order.bookings.single.id, 'b1');
+      expect(order.bookings.single.sessionSummary, 'Pooja completed');
       expect(order.addressLine, '12 MG Road, Pune, Maharashtra, 411001');
       expect(order.lines.single.fulfilment, Fulfilment.service);
     });

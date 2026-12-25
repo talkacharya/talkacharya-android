@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import '../features/store/presentation/view/booking_call_route.dart'
+    show bookingCallApi;
 import '../features/consultations/presentation/view/widgets/call_room.dart';
 import '../features/consultations/presentation/view/widgets/live_session_banner.dart';
 import '../core/config/flavor.dart';
@@ -126,8 +128,11 @@ class _TalkAcharyaAppState extends State<TalkAcharyaApp> {
     switch (event) {
       case TelecomAnswer(:final callId) when callId.isNotEmpty:
         _openCall(callId);
-      case TelecomReject():
-        // The astrologer's side times the call out; nothing to send.
+      case TelecomReject(:final callId):
+        // A pooja call is declined there and then. For a consultation the
+        // astrologer's side times it out; nothing to send.
+        final booking = BookingCall.idFromRing(callId);
+        if (booking != null) bookingCallApi().end(booking).ignore();
         unawaited(getIt<LocalNotifications>().cancelIncomingCall());
       default:
         break;
@@ -135,9 +140,23 @@ class _TalkAcharyaAppState extends State<TalkAcharyaApp> {
   }
 
   /// Into the call's room, whose controller adopts the answered Telecom call.
-  void _openCall(String consultationId) {
+  void _openCall(String ringId) {
     unawaited(getIt<LocalNotifications>().cancelIncomingCall());
-    _links.open(Routes.consultation(consultationId), source: LinkSource.push);
+    final booking = BookingCall.idFromRing(ringId);
+    _links.open(
+      booking == null
+          ? Routes.consultation(ringId)
+          : Routes.bookingCall(booking, answer: true),
+      source: LinkSource.push,
+    );
+  }
+
+  /// Where a running call lives: its consultation, or a booked pooja's call.
+  String _roomOf(String ringId) {
+    final booking = BookingCall.idFromRing(ringId);
+    return booking == null
+        ? Routes.consultation(ringId)
+        : Routes.bookingCall(booking);
   }
 
   @override
@@ -188,9 +207,7 @@ class _TalkAcharyaAppState extends State<TalkAcharyaApp> {
               // stacking a second copy of the same conversation.
               onOpen: (info) => getIt<CallHub>().isRoomOpen(info.consultationId)
                   ? _router.pop()
-                  : _router
-                        .push(Routes.consultation(info.consultationId))
-                        .ignore(),
+                  : _router.push(_roomOf(info.consultationId)).ignore(),
               // Says so when the Play Store has a newer version.
               child: AppUpdateWatcher(
                 child: LiveSessionBanner(

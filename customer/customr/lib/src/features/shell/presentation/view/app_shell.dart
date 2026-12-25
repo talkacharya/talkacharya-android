@@ -12,6 +12,8 @@ import 'package:talkacharya_sounds/talkacharya_sounds.dart';
 
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/notifications/chat_delivery.dart';
+import '../../../../core/notifications/local_notifications.dart';
+import '../../../../core/notifications/push_service.dart' show stopRingFor;
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/connectivity_service.dart';
 import '../../../../core/permissions/permissions_primer.dart';
@@ -77,20 +79,29 @@ class _AppShellState extends State<AppShell> {
     return true;
   }
 
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
     context.read<NotificationsCubit>().load();
     context.read<ChatsListCubit>().load();
     _realtimeSub = getIt<RealtimeClient>().events.listen(_onRealtime);
+    _lifecycle = AppLifecycleListener(
+      onResume: () => unawaited(_checkRingingBooking()),
+    );
     // Everything a consultation needs, asked for once and up front.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(maybeShowPermissionsPrimer(context));
+      if (!mounted) return;
+      unawaited(maybeShowPermissionsPrimer(context));
+      // Opened by a ring over the lock screen.
+      unawaited(_checkRingingBooking());
     });
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     _realtimeSub?.cancel();
     super.dispose();
   }
@@ -111,6 +122,40 @@ class _AppShellState extends State<AppShell> {
     }.contains(kind)) {
       unawaited(hub.release());
     }
+  }
+
+  /// An astrologer calling about a booked pooja. With the app in front it gets
+  /// the screen; behind another app or a lock the push rings instead.
+  void _onBookingCall(BookingCall call) {
+    if (!call.isCustomer) return;
+    if (call.isOver) {
+      unawaited(stopRingFor(getIt<LocalNotifications>(), call.ringId));
+      final hub = getIt<CallHub>();
+      if (hub.isFor(call.ringId)) {
+        unawaited(hub.controller?.onConsultationEnded());
+      }
+      return;
+    }
+    final inFront =
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    if (call.isRinging && inFront) _openBookingCall(call.id);
+  }
+
+  void _openBookingCall(String id) {
+    if (BookingCallPage.showing == id) return;
+    unawaited(context.push(Routes.bookingCall(id)));
+  }
+
+  /// Unlocked, or brought to the front, while the tray rings for a booking's
+  /// call: show who is calling, not the last page.
+  Future<void> _checkRingingBooking() async {
+    // Opened by tapping the ring itself: that is already on its way there, and
+    // has silenced the tray by the time this looks.
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return;
+    final ringing = await getIt<LocalNotifications>().ringingCall();
+    final id = BookingCall.idFromRing('${ringing?['consultation_id'] ?? ''}');
+    if (id != null && mounted) _openBookingCall(id);
   }
 
   void _onRealtime(RealtimeEvent event) {
@@ -136,6 +181,23 @@ class _AppShellState extends State<AppShell> {
             preview.isEmpty ? 'New message' : preview,
             actionLabel: 'View',
             onAction: () => context.push('/consultations/$consultationId'),
+          );
+        }
+      case BookingCallEvent(:final call):
+        _onBookingCall(call);
+      case BookingMessage(
+        :final bookingId,
+        :final threadId,
+        :final title,
+        :final preview,
+        :final seq,
+      ):
+        if (!getIt<RoomPresence>().isOpen(threadId)) {
+          unawaited(reportChatDelivered(getIt<Dio>(), threadId, seq));
+          _toast(
+            [title, preview].where((s) => s.isNotEmpty).join(': '),
+            actionLabel: 'View',
+            onAction: () => context.push(Routes.storeBookingChat(bookingId)),
           );
         }
       case QueueOffer(

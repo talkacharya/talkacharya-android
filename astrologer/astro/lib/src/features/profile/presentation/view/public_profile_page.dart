@@ -45,8 +45,7 @@ class _PublicProfile {
 
 /// The astrologer's own profile, laid out the way a customer meets it: cover
 /// and name, photos, numbers, rates, what they practise, their words about
-/// themselves and what clients said. Each part links to where it is changed,
-/// so this is both the mirror and the way to fix what it shows.
+/// themselves and what clients said. Profile changes are managed by staff.
 class PublicProfilePage extends StatefulWidget {
   const PublicProfilePage({super.key});
 
@@ -96,12 +95,6 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
     await next.catchError((_) => _future);
   }
 
-  /// Opens an editor and, back from it, shows what it changed.
-  Future<void> _edit(String route) async {
-    await context.push<void>(route);
-    if (mounted) await _reload();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -113,7 +106,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
           if (data == null) {
             return Column(
               children: [
-                _Hero(profile: null, onEdit: null),
+                const _Hero(profile: null),
                 Expanded(
                   child: snap.hasError
                       ? ErrorView(message: l.commonLoadFailed, onRetry: _reload)
@@ -129,12 +122,7 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
             child: CustomScrollView(
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
-                SliverToBoxAdapter(
-                  child: _Hero(
-                    profile: p,
-                    onEdit: () => _edit(Routes.profileEdit),
-                  ),
-                ),
+                SliverToBoxAdapter(child: _Hero(profile: p)),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
                   sliver: SliverList.list(
@@ -145,16 +133,13 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                             : Icons.visibility_off_rounded,
                         text: p.isAvailable ? l.pubNote : l.pubHidden,
                       ),
-                      _PhotosCard(
-                        photos: data.photos,
-                        waiting: data.waitingPhotos,
-                        onManage: () => _edit(Routes.gallery),
-                      ),
+                      if (data.photos.isNotEmpty)
+                        _PhotosCard(
+                          photos: data.photos,
+                          waiting: data.waitingPhotos,
+                        ),
                       _StatsCard(profile: p),
-                      _RatesCard(
-                        profile: p,
-                        onEdit: () => _edit(Routes.profileRates),
-                      ),
+                      _RatesCard(profile: p),
                       _ChipsCard(
                         title: l.pubExpertise,
                         icon: Icons.auto_awesome_rounded,
@@ -168,7 +153,6 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                           ])
                             data.skillNames[s.slug] ?? s.slug,
                         ],
-                        onEdit: () => _edit(Routes.profileEdit),
                       ),
                       _ChipsCard(
                         title: l.pubLanguages,
@@ -178,16 +162,13 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
                           for (final c in p.languages)
                             data.languageNames[c] ?? c.toUpperCase(),
                         ],
-                        onEdit: () => _edit(Routes.profileEdit),
                       ),
-                      _AboutCard(
-                        bio: p.bio,
-                        onEdit: () => _edit(Routes.profileEdit),
-                      ),
+                      if (p.bio.trim().isNotEmpty) _AboutCard(bio: p.bio),
                       _ReviewsCard(
                         profile: p,
                         reviews: data.reviews,
-                        onSeeAll: () => _edit(Routes.profileReviews),
+                        onSeeAll: () =>
+                            context.push<void>(Routes.profileReviews),
                       ),
                     ],
                   ),
@@ -204,10 +185,9 @@ class _PublicProfilePageState extends State<PublicProfilePage> {
 // --- hero -----------------------------------------------------------------
 
 class _Hero extends StatelessWidget {
-  const _Hero({required this.profile, required this.onEdit});
+  const _Hero({required this.profile});
 
   final AstroProfile? profile;
-  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -272,15 +252,6 @@ class _Hero extends StatelessWidget {
                               ),
                             ),
                           ),
-                          // if (onEdit != null)
-                          //   TextButton.icon(
-                          //     onPressed: onEdit,
-                          //     style: TextButton.styleFrom(
-                          //       foregroundColor: brand.gold,
-                          //     ),
-                          //     icon: const Icon(Icons.edit_rounded, size: 18),
-                          //     label: Text(l.pubEdit),
-                          //   ),
                         ],
                       ),
                       const SizedBox(height: 4),
@@ -441,7 +412,7 @@ class _Note extends StatelessWidget {
   }
 }
 
-/// The small "Edit" / "See all" at the head of a card.
+/// View the full gallery or all reviews.
 class _CardAction extends StatelessWidget {
   const _CardAction({required this.label, required this.onTap});
 
@@ -461,15 +432,10 @@ class _CardAction extends StatelessWidget {
 }
 
 class _PhotosCard extends StatefulWidget {
-  const _PhotosCard({
-    required this.photos,
-    required this.waiting,
-    required this.onManage,
-  });
+  const _PhotosCard({required this.photos, required this.waiting});
 
   final List<GalleryPhoto> photos;
   final int waiting;
-  final VoidCallback onManage;
 
   @override
   State<_PhotosCard> createState() => _PhotosCardState();
@@ -509,83 +475,55 @@ class _PhotosCardState extends State<_PhotosCard> {
       subtitle: widget.waiting > 0 ? l.pubPhotosWaiting(widget.waiting) : null,
       icon: Icons.photo_library_rounded,
       hue: AstroPalette.water,
-      trailing: photos.isEmpty
-          ? null
-          : _CardAction(label: l.pubSeeAll, onTap: _openAll),
+      trailing: _CardAction(label: l.pubSeeAll, onTap: _openAll),
       padding: const EdgeInsets.only(bottom: 14),
-      child: photos.isEmpty
-          ? Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l.pubPhotosEmpty,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: brand.inkMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  FilledButton.tonalIcon(
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size(0, 44),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                    ),
-                    onPressed: widget.onManage,
-                    icon: const Icon(Icons.add_a_photo_rounded, size: 18),
-                    label: Text(l.pubAddPhotos),
-                  ),
-                ],
-              ),
-            )
-          : Column(
-              children: [
-                AspectRatio(
-                  aspectRatio: 16 / 10,
-                  child: PageView.builder(
-                    controller: _pages,
-                    itemCount: photos.length,
-                    onPageChanged: (i) => setState(() => _index = i),
-                    itemBuilder: (_, i) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: _Photo(
-                        photo: photos[i],
-                        radius: Radii.md,
-                        onTap: () => _openOne(i),
-                      ),
-                    ),
-                  ),
+      child: Column(
+        children: [
+          AspectRatio(
+            aspectRatio: 16 / 10,
+            child: PageView.builder(
+              controller: _pages,
+              itemCount: photos.length,
+              onPageChanged: (i) => setState(() => _index = i),
+              itemBuilder: (_, i) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5),
+                child: _Photo(
+                  photo: photos[i],
+                  radius: Radii.md,
+                  onTap: () => _openOne(i),
                 ),
-                const SizedBox(height: 10),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: Row(
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Wrap(
+                    spacing: 5,
                     children: [
-                      Expanded(
-                        child: Wrap(
-                          spacing: 5,
-                          children: [
-                            for (var i = 0; i < photos.length; i++)
-                              AnimatedContainer(
-                                duration: const Duration(milliseconds: 180),
-                                width: i == _index ? 16 : 6,
-                                height: 6,
-                                decoration: BoxDecoration(
-                                  color: i == _index
-                                      ? theme.colorScheme.primary
-                                      : brand.hairline,
-                                  borderRadius: BorderRadius.circular(3),
-                                ),
-                              ),
-                          ],
+                      for (var i = 0; i < photos.length; i++)
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          width: i == _index ? 16 : 6,
+                          height: 6,
+                          decoration: BoxDecoration(
+                            color: i == _index
+                                ? theme.colorScheme.primary
+                                : brand.hairline,
+                            borderRadius: BorderRadius.circular(3),
+                          ),
                         ),
-                      ),
-                      _CardAction(label: l.pubManage, onTap: widget.onManage),
                     ],
                   ),
                 ),
               ],
             ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -706,10 +644,9 @@ class _StatsCard extends StatelessWidget {
 }
 
 class _RatesCard extends StatelessWidget {
-  const _RatesCard({required this.profile, required this.onEdit});
+  const _RatesCard({required this.profile});
 
   final AstroProfile profile;
-  final VoidCallback onEdit;
 
   static String _money(String amount) {
     final v = double.tryParse(amount) ?? 0;
@@ -731,7 +668,6 @@ class _RatesCard extends StatelessWidget {
       title: l.profileRates,
       icon: Icons.currency_rupee_rounded,
       hue: AstroPalette.money,
-      trailing: _CardAction(label: l.pubEdit, onTap: onEdit),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
       child: rates.isEmpty
           ? Text(
@@ -796,14 +732,12 @@ class _ChipsCard extends StatelessWidget {
     required this.icon,
     required this.hue,
     required this.labels,
-    required this.onEdit,
   });
 
   final String title;
   final IconData icon;
   final AstroHue hue;
   final List<String> labels;
-  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -814,7 +748,6 @@ class _ChipsCard extends StatelessWidget {
       title: title,
       icon: icon,
       hue: hue,
-      trailing: _CardAction(label: l.pubEdit, onTap: onEdit),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: labels.isEmpty
           ? Text(
@@ -854,10 +787,9 @@ class _ChipsCard extends StatelessWidget {
 }
 
 class _AboutCard extends StatefulWidget {
-  const _AboutCard({required this.bio, required this.onEdit});
+  const _AboutCard({required this.bio});
 
   final String bio;
-  final VoidCallback onEdit;
 
   @override
   State<_AboutCard> createState() => _AboutCardState();
@@ -877,13 +809,12 @@ class _AboutCardState extends State<_AboutCard> {
       title: l.pubAbout,
       icon: Icons.person_rounded,
       hue: AstroPalette.love,
-      trailing: _CardAction(label: l.pubEdit, onTap: widget.onEdit),
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            bio.isEmpty ? l.pubAboutEmpty : bio,
+            bio,
             maxLines: long && !_open ? 5 : null,
             overflow: long && !_open ? TextOverflow.ellipsis : null,
             style: theme.textTheme.bodyMedium?.copyWith(

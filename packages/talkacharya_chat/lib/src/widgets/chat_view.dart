@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../engine/chat_controller.dart';
 import '../models/chat_message.dart';
+import '../models/remedy_offer.dart';
 import 'chat_composer.dart';
 import 'connection_banner.dart';
 import 'pinned_bar.dart';
@@ -28,6 +29,7 @@ class ChatView extends StatefulWidget {
     this.footer,
     this.systemLabel,
     this.onOpenShared,
+    this.onOpenRemedy,
     super.key,
   });
 
@@ -46,6 +48,9 @@ class ChatView extends StatefulWidget {
 
   /// Opens the kundali or match report behind a shared-details card.
   final void Function(SharedDetails details)? onOpenShared;
+
+  /// Opens a suggested remedy, or the order it became.
+  final void Function(RemedyOffer remedy)? onOpenRemedy;
 
   /// An app-supplied strip above the composer — the astrologer's quick
   /// replies. `insert` puts text into the field for editing.
@@ -310,7 +315,7 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
                                 builder: (live) => SwipeToReply(
                                   enabled:
                                       widget.composerEnabled &&
-                                      (!live.isSystem || live.isKundaliRef),
+                                      (!live.isSystem || live.isCard),
                                   reverse: live.senderRole == c.identity.role,
                                   onReply: () => c.replyTo(live),
                                   child: MessageBubble(
@@ -324,6 +329,7 @@ class _ChatViewState extends State<ChatView> with WidgetsBindingObserver {
                                     continuesBelow: continuesBelow,
                                     systemLabel: widget.systemLabel,
                                     onOpenShared: widget.onOpenShared,
+                                    onOpenRemedy: widget.onOpenRemedy,
                                   ),
                                 ),
                               ),

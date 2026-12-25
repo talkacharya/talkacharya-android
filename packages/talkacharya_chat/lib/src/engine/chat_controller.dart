@@ -220,6 +220,7 @@ class ChatController extends Cubit<ChatSessionState> {
       }
     }
     unawaited(loadPins());
+    unawaited(_loadRemedies());
     for (final m in pending) {
       final path = _localPathOf(m);
       if (path.isNotEmpty) {
@@ -263,6 +264,8 @@ class ChatController extends Cubit<ChatSessionState> {
       case 'message.pinned':
       case 'message.unpinned':
         unawaited(loadPins());
+      case 'remedy.updated':
+        _applyRemedies([data]);
       case 'message.receipt':
         _applyReceipt(data);
       case 'typing':
@@ -294,6 +297,7 @@ class ChatController extends Cubit<ChatSessionState> {
     emit(state.copyWith(connection: status));
     if (status == ConnectionStatus.online && was != ConnectionStatus.online) {
       unawaited(_backfill());
+      unawaited(_loadRemedies());
       unawaited(_refreshPresence());
       _retryUnsent();
     }
@@ -416,6 +420,41 @@ class ChatController extends Cubit<ChatSessionState> {
     } catch (_) {
       // a pin list that won't load is not worth an error in the room
     }
+  }
+
+  // --- suggested remedies ----------------------------------------------
+  //
+  // A card is a message, and messages never change; what became of the remedy
+  // does. The latest word on each is kept here and laid over every card that
+  // shows up, including old ones read back from the device.
+
+  final _remedies = <String, Map<String, dynamic>>{};
+
+  Future<void> _loadRemedies() async {
+    try {
+      final rows = await _t.remedies();
+      if (!isClosed) _applyRemedies(rows);
+    } catch (_) {
+      // the cards still show the remedy as it was suggested
+    }
+  }
+
+  void _applyRemedies(List<Map<String, dynamic>> rows) {
+    for (final row in rows) {
+      final id = row['id']?.toString() ?? '';
+      if (id.isNotEmpty) _remedies[id] = row;
+    }
+    if (!state.messages.any((m) => !identical(_current(m), m))) return;
+    emit(
+      state.copyWith(messages: [for (final m in state.messages) _current(m)]),
+    );
+  }
+
+  /// [m] with its remedy as it stands now; anything else untouched.
+  ChatMessage _current(ChatMessage m) {
+    final now = m.isRemedyRef ? _remedies[m.remedy?.id] : null;
+    if (now == null || identical(m.meta['remedy'], now)) return m;
+    return m.copyWith(meta: {...m.meta, 'remedy': now});
   }
 
   Future<void> pin(ChatMessage message) async {
@@ -907,7 +946,8 @@ class ChatController extends Cubit<ChatSessionState> {
 
   /// [_merge] against a caller's list, so a batch can be reconciled before any
   /// of it is emitted. Returns the merged message.
-  ChatMessage _mergeInto(List<ChatMessage> list, ChatMessage incoming) {
+  ChatMessage _mergeInto(List<ChatMessage> list, ChatMessage message) {
+    final incoming = _current(message);
     int i = -1;
     if (incoming.clientMessageId.isNotEmpty) {
       i = list.indexWhere((x) => x.clientMessageId == incoming.clientMessageId);

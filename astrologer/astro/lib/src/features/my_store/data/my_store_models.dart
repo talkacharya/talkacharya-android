@@ -582,10 +582,14 @@ class SellerOrder {
   bool get canShip =>
       fulfilment == 'physical' &&
       (status == 'confirmed' || status == 'processing');
+
+  /// A booked pooja is final; the server refuses it too.
   bool get canCancel =>
-      status == 'confirmed' ||
-      status == 'processing' ||
-      status == 'awaiting_approval';
+      fulfilment != 'service' &&
+      fulfilment != 'mixed' &&
+      (status == 'confirmed' ||
+          status == 'processing' ||
+          status == 'awaiting_approval');
   bool get isOpen => canStart || canShip || status == 'awaiting_approval';
 
   String get addressText => [
@@ -609,7 +613,11 @@ class SellerBooking {
     this.sankalp = const {},
     this.scheduledFor,
     this.performedAt,
+    this.customerName = '',
     this.proofCount = 0,
+    this.hasChat = false,
+    this.chatOpen = false,
+    this.chatUnread = 0,
   });
 
   factory SellerBooking.fromJson(Map<String, dynamic> j) => SellerBooking(
@@ -619,7 +627,11 @@ class SellerBooking {
     sankalp: _map(j['sankalp']),
     scheduledFor: _date(j['scheduled_for']),
     performedAt: _date(j['performed_at']),
+    customerName: _s(j['client_name']),
     proofCount: (j['proofs'] as List?)?.length ?? 0,
+    hasChat: j['chat'] is Map,
+    chatOpen: _map(j['chat'])['open'] == true,
+    chatUnread: (_map(j['chat'])['unread'] as num?)?.toInt() ?? 0,
   );
 
   final String id;
@@ -632,7 +644,13 @@ class SellerBooking {
   final Map<String, dynamic> sankalp;
   final DateTime? scheduledFor;
   final DateTime? performedAt;
+  final String customerName;
   final int proofCount;
+
+  /// The free chat with the customer; closed once the booking is complete.
+  final bool hasChat;
+  final bool chatOpen;
+  final int chatUnread;
 
   bool get canMarkPerformed => status == 'confirmed';
   bool get canAddProof => status == 'confirmed' || status == 'performed';

@@ -2,6 +2,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:astro/src/core/deeplink/deep_link_parser.dart';
 
 void main() {
+  test('a message about a booked pooja opens its chat', () {
+    expect(
+      locationForRaw('talkacharya://store/bookings/b-1/chat'),
+      '/my-store/bookings/b-1/chat',
+    );
+    expect(
+      locationForRaw('talkacharya://astro/store/consults/c1'),
+      '/my-store',
+    );
+  });
+
   group('locationForUri — custom scheme', () {
     final cases = <String, String?>{
       'talkacharya://home': '/home',

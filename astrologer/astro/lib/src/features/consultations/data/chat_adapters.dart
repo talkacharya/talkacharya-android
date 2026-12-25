@@ -168,6 +168,19 @@ class DioChatTransport implements ChatTransport {
   );
 
   @override
+  Future<List<Map<String, dynamic>>> remedies() async {
+    final res = await _dio.get<dynamic>(
+      ApiPaths.threadRemedies(consultationId),
+    );
+    final rows = res.data;
+    return [
+      if (rows is List)
+        for (final row in rows)
+          if (row is Map) row.cast<String, dynamic>(),
+    ];
+  }
+
+  @override
   Future<List<ChatPin>> pins() async {
     final res = await _dio.get<List<dynamic>>(
       ApiPaths.messagePins(consultationId),

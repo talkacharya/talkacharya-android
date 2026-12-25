@@ -139,8 +139,15 @@ String _storeLocation(List<String> rest, Map<String, String> query) {
     case 'orders':
     case 'order':
       return slug == null ? '/store/orders' : '/store/orders/$slug';
+    case 'calls':
+      // …/store/calls/<id> — an astrologer calling about a booked pooja.
+      return slug == null ? '/store' : '/store/calls/$slug';
     case 'bookings':
     case 'poojas':
+      // …/store/bookings/<id>/chat — the chat that comes with a booking.
+      if (slug != null && rest.length > 2 && rest[2] == 'chat') {
+        return '/store/bookings/$slug/chat';
+      }
       return '/store/orders?tab=poojas';
     case 'consults':
     case 'consult':

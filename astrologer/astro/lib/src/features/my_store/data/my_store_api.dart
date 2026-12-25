@@ -18,7 +18,36 @@ List<Map<String, dynamic>> _rows(Object? v) {
 /// The astrologer's own store: `/astro/store/{seller,catalog}` for setting it
 /// up and listing, `/seller/*` for the orders and bookings that come in.
 class MyStoreApi {
-  MyStoreApi(this._dio);
+  MyStoreApi(this._dio, {this.instant = false});
+  final bool instant;
+  Map<String, dynamic>? get _scope => instant ? {'instant': 1} : null;
+
+  Future<Map<String, dynamic>> instantLibrary() async =>
+      _map((await _dio.get<dynamic>('/astro/store/instant')).ensureOk().data);
+
+  Future<void> saveInstant(Map<String, dynamic> fields, String? image) async {
+    final form = FormData.fromMap({
+      ...fields,
+      if (image != null) 'image': await MultipartFile.fromFile(image),
+    });
+    (await _dio.post<dynamic>('/astro/store/instant', data: form)).ensureOk();
+  }
+
+  Future<void> closeBooking(
+    String id,
+    Map<String, dynamic> fields,
+    String? photo,
+  ) async {
+    final form = FormData.fromMap({
+      ...fields,
+      if (photo != null) 'photo': await MultipartFile.fromFile(photo),
+    });
+    (await _dio.post<dynamic>(
+      ApiPaths.sellerBookingAction(id, 'close'),
+      queryParameters: _scope,
+      data: form,
+    )).ensureOk();
+  }
 
   final Dio _dio;
 
@@ -168,13 +197,21 @@ class MyStoreApi {
 
   Future<List<SellerOrder>> orders() async => [
     for (final r in _rows(
-      (await _dio.get<dynamic>(ApiPaths.sellerOrders)).ensureOk().data,
+      (await _dio.get<dynamic>(
+        ApiPaths.sellerOrders,
+        queryParameters: _scope,
+      )).ensureOk().data,
     ))
       SellerOrder.fromJson(r),
   ];
 
   Future<SellerOrder> order(String id) async => SellerOrder.fromJson(
-    _map((await _dio.get<dynamic>(ApiPaths.sellerOrder(id))).ensureOk().data),
+    _map(
+      (await _dio.get<dynamic>(
+        ApiPaths.sellerOrder(id),
+        queryParameters: _scope,
+      )).ensureOk().data,
+    ),
   );
 
   /// `processing` | `ship` (courier, AWB, tracking link) | `cancel` (reason).
@@ -186,6 +223,7 @@ class MyStoreApi {
     _map(
       (await _dio.post<dynamic>(
         ApiPaths.sellerOrderAction(id, action),
+        queryParameters: _scope,
         data: data,
       )).ensureOk().data,
     ),
@@ -193,7 +231,10 @@ class MyStoreApi {
 
   Future<List<SellerBooking>> bookings() async => [
     for (final r in _rows(
-      (await _dio.get<dynamic>(ApiPaths.sellerBookings)).ensureOk().data,
+      (await _dio.get<dynamic>(
+        ApiPaths.sellerBookings,
+        queryParameters: _scope,
+      )).ensureOk().data,
     ))
       SellerBooking.fromJson(r),
   ];
@@ -203,6 +244,7 @@ class MyStoreApi {
         _map(
           (await _dio.post<dynamic>(
             ApiPaths.sellerBookingAction(id, 'performed'),
+            queryParameters: _scope,
             data: {'note': note},
           )).ensureOk().data,
         ),
@@ -221,6 +263,7 @@ class MyStoreApi {
       _map(
         (await _dio.post<dynamic>(
           ApiPaths.sellerBookingAction(id, 'proof'),
+          queryParameters: _scope,
           data: form,
         )).ensureOk().data,
       ),

@@ -82,6 +82,8 @@ Future<void> ringForCall(
   final seconds = int.tryParse('${data['expires_in'] ?? ''}') ?? 60;
   final who = '${data['astrologer_name'] ?? ''}'.trim();
   final channel = '${data['channel'] ?? 'voice'}';
+  final booking =
+      BookingCall.idFromRing('${data['consultation_id'] ?? ''}') != null;
   // Tell Android a call is ringing, so it is treated as one — a headset or
   // watch can answer it, and a cellular call in progress gets the system's own
   // choice. The room's call adopts it when it opens.
@@ -94,6 +96,9 @@ Future<void> ringForCall(
   await local.showIncomingCall(
     title: who.isEmpty ? 'Incoming call' : who,
     body: switch (channel) {
+      // About a booked pooja: they are calling, nothing was asked for.
+      'video' when booking => 'Incoming video call',
+      _ when booking => 'Incoming voice call',
       'video' => 'Video call is ready — tap to join',
       _ => 'Voice call is ready — tap to join',
     },

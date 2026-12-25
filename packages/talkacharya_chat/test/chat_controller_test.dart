@@ -65,6 +65,11 @@ class _FakeTransport implements ChatTransport {
     );
   }
 
+  List<Map<String, dynamic>> suggested = const [];
+
+  @override
+  Future<List<Map<String, dynamic>>> remedies() async => suggested;
+
   @override
   Future<List<ChatPin>> pins() async => [
     for (final seq in pinned)

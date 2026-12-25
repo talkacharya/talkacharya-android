@@ -11,7 +11,7 @@ const kTurnWindow = Duration(minutes: 3);
 /// to find, so they keep their own space.
 bool continuesTurn(ChatMessage? a, ChatMessage? b, {Duration window = kTurnWindow}) {
   if (a == null || b == null) return false;
-  if (a.isSystem || b.isSystem || a.isKundaliRef || b.isKundaliRef) return false;
+  if (a.isSystem || b.isSystem || a.isCard || b.isCard) return false;
   if (a.senderRole != b.senderRole) return false;
 
   final at = a.createdAt?.toLocal();

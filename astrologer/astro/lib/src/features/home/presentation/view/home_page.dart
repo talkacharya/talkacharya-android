@@ -10,7 +10,6 @@ import '../cubit/dashboard_cubit.dart';
 import '../cubit/tool_counts_cubit.dart';
 import 'widgets/dash_shared.dart';
 import 'widgets/home_header.dart';
-import 'widgets/profile_strength_card.dart';
 import 'widgets/quick_actions_grid.dart';
 import 'widgets/score_row.dart';
 import 'widgets/session_cards.dart';
@@ -84,8 +83,6 @@ class _HomeView extends StatelessWidget {
                   child: sections[i],
                 ),
               ),
-            // Removes itself when the profile is complete.
-            const ProfileStrengthCard(),
           ],
         ),
       ),

@@ -181,7 +181,7 @@ class _ChatRoomState extends State<_ChatRoom> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(child: _TiledWallpaper()),
+          const Positioned.fill(child: ChatWallpaper()),
           Column(
             children: [
               if (_searching)
@@ -246,8 +246,9 @@ class _ChatRoomState extends State<_ChatRoom> {
   }
 }
 
-class _TiledWallpaper extends StatelessWidget {
-  const _TiledWallpaper();
+/// The pattern behind a chat; the booking chat uses it too.
+class ChatWallpaper extends StatelessWidget {
+  const ChatWallpaper({super.key});
 
   @override
   Widget build(BuildContext context) {

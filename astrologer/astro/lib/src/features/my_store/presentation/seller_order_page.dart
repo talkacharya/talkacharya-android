@@ -17,8 +17,9 @@ import 'my_store_widgets.dart';
 /// step — start preparing, mark it shipped with the courier's tracking, or
 /// cancel with a reason.
 class SellerOrderPage extends StatefulWidget {
-  const SellerOrderPage({required this.orderId, super.key});
+  const SellerOrderPage({required this.orderId, this.api, super.key});
 
+  final MyStoreApi? api;
   final String orderId;
 
   @override
@@ -26,7 +27,7 @@ class SellerOrderPage extends StatefulWidget {
 }
 
 class _SellerOrderPageState extends State<SellerOrderPage> {
-  final _api = getIt<MyStoreApi>();
+  late final _api = widget.api ?? getIt<MyStoreApi>();
   SellerOrder? _order;
   String? _error;
   bool _busy = false;

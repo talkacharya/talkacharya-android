@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:talkacharya_call/talkacharya_call.dart' show BookingCall;
 
 import '../../app/view/splash_page.dart';
 import '../../features/auth/presentation/bloc/auth/auth_bloc.dart';
@@ -37,7 +38,6 @@ import '../../features/onboarding/presentation/view/onboarding_gate_page.dart';
 import '../../features/onboarding/presentation/view/wizard_page.dart';
 import '../../features/predictions/presentation/view/prediction_work_page.dart';
 import '../../features/predictions/presentation/view/predictions_queue_page.dart';
-import '../../features/profile/presentation/view/edit_profile_page.dart';
 import '../../features/profile/presentation/view/featured_slots_page.dart';
 import '../../features/profile/presentation/view/kyc_page.dart';
 import '../../features/profile/presentation/view/profile_page.dart';
@@ -57,6 +57,8 @@ import '../../features/profile/presentation/view/call_setup_page.dart';
 import '../../features/profile/presentation/view/delete_account_page.dart';
 import '../../features/profile/presentation/view/public_profile_page.dart';
 import '../../features/assistant/presentation/assistant_pages.dart';
+import '../../features/my_store/presentation/booking_call_route.dart';
+import '../../features/my_store/presentation/booking_chat_page.dart';
 import '../../features/my_store/presentation/listing/listing_wizard_page.dart';
 import '../../features/my_store/presentation/my_store_page.dart';
 import '../../features/my_store/presentation/seller_order_page.dart';
@@ -181,11 +183,7 @@ GoRouter buildRouter(AuthBloc authBloc, OnboardingStore onboarding) {
         parentNavigatorKey: _rootKey,
         builder: (_, _) => const OffersPage(),
       ),
-      GoRoute(
-        path: Routes.gallery,
-        parentNavigatorKey: _rootKey,
-        builder: (_, _) => const GalleryPage(),
-      ),
+      GoRoute(path: Routes.gallery, redirect: (_, _) => Routes.profilePublic),
       GoRoute(
         path: Routes.feedback,
         parentNavigatorKey: _rootKey,
@@ -224,6 +222,23 @@ GoRouter buildRouter(AuthBloc authBloc, OnboardingStore onboarding) {
             parentNavigatorKey: _rootKey,
             builder: (_, s) =>
                 SellerOrderPage(orderId: s.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'calls/:id',
+            parentNavigatorKey: _rootKey,
+            builder: (_, s) => BookingCallRoute(
+              key: ValueKey('booking-call-${s.pathParameters['id']}'),
+              callId: s.pathParameters['id']!,
+              placed: s.extra is BookingCall ? s.extra as BookingCall : null,
+            ),
+          ),
+          GoRoute(
+            path: 'bookings/:id/chat',
+            parentNavigatorKey: _rootKey,
+            builder: (_, s) => BookingChatPage(
+              key: ValueKey('booking-chat-${s.pathParameters['id']}'),
+              bookingId: s.pathParameters['id']!,
+            ),
           ),
         ],
       ),
@@ -439,7 +454,10 @@ GoRouter buildRouter(AuthBloc authBloc, OnboardingStore onboarding) {
                 path: Routes.profile,
                 builder: (_, _) => const ProfilePage(),
                 routes: [
-                  _leaf('edit', (_) => const EditProfilePage()),
+                  GoRoute(
+                    path: 'edit',
+                    redirect: (_, _) => Routes.profilePublic,
+                  ),
                   _leaf('public', (_) => const PublicProfilePage()),
                   _leaf('rates', (_) => const RatesPage()),
                   _leaf('working-hours', (_) => const WorkingHoursPage()),

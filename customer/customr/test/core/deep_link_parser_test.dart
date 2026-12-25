@@ -135,6 +135,8 @@ void main() {
       'talkacharya://store/orders': '/store/orders',
       'talkacharya://store/orders/o-42': '/store/orders/o-42',
       'talkacharya://store/bookings': '/store/orders?tab=poojas',
+      'talkacharya://store/bookings/b-1/chat': '/store/bookings/b-1/chat',
+      'talkacharya://store/calls/c-1': '/store/calls/c-1',
       'talkacharya://store/consults': '/store/consults',
       'talkacharya://store/consults/c-7': '/store/consults/c-7',
       'talkacharya://store/recommendations': '/store/consults',

@@ -292,7 +292,14 @@ class _TalkAcharyaAppState extends State<TalkAcharyaApp> {
               onOpen: (info) {
                 getIt<CallHub>().expand();
                 if (!getIt<CallHub>().isRoomOpen(info.consultationId)) {
-                  _router.push(Routes.chatRoom(info.consultationId)).ignore();
+                  final booking = BookingCall.idFromRing(info.consultationId);
+                  _router
+                      .push(
+                        booking == null
+                            ? Routes.chatRoom(info.consultationId)
+                            : Routes.bookingCall(booking),
+                      )
+                      .ignore();
                 }
               },
               // Says so when the Play Store has a newer version.

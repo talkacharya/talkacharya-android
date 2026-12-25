@@ -53,6 +53,8 @@ class OrdersCubit extends Cubit<OrdersState> {
       if (e is StoreOrderUpdated) {
         unawaited(loadOrders());
         if (state.bookings.hasValue) unawaited(loadBookings());
+      } else if (e is BookingMessage && state.bookings.hasValue) {
+        unawaited(loadBookings()); // the unread count on its card
       }
     });
   }

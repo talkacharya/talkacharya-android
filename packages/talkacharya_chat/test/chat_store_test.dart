@@ -54,6 +54,11 @@ class _PagingTransport implements ChatTransport {
     clientMessageId: clientMessageId,
   );
 
+  List<Map<String, dynamic>> suggested = const [];
+
+  @override
+  Future<List<Map<String, dynamic>>> remedies() async => suggested;
+
   @override
   Future<List<ChatPin>> pins() async => const [];
   @override

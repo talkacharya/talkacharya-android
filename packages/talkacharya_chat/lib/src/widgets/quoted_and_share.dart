@@ -13,6 +13,7 @@ String quotePreview(String type, String body, {required bool redacted}) {
     'image' => 'Photo',
     'audio' => 'Voice message',
     'kundali_ref' => 'Birth details',
+    'remedy_ref' => 'Suggested remedy',
     _ => 'Message',
   };
 }
@@ -109,7 +110,7 @@ class KundaliCard extends StatelessWidget {
     return Align(
       child: GestureDetector(
         onTap: canOpen ? () => open(shared) : null,
-        onLongPress: () => _menu(context),
+        onLongPress: () => showCardMenu(context, controller, message),
         child: Container(
           margin: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
           padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
@@ -177,40 +178,45 @@ class KundaliCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  void _menu(BuildContext context) {
-    final pinned = controller.state.pins.any((p) => p.seq == message.seq);
-    showModalBottomSheet<void>(
-      context: context,
-      builder: (_) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              leading: const Icon(Icons.reply_rounded),
-              title: const Text('Reply'),
-              onTap: () {
-                Navigator.pop(context);
-                controller.replyTo(message);
-              },
-            ),
-            ListTile(
-              leading: Icon(pinned ? Icons.push_pin : Icons.push_pin_outlined),
-              title: Text(pinned ? 'Unpin' : 'Pin'),
-              onTap: () {
-                Navigator.pop(context);
-                if (pinned) {
-                  controller.unpin(message.seq);
-                } else {
-                  controller.pin(message);
-                }
-              },
-            ),
-          ],
-        ),
+/// Reply and pin, the two things any card in the thread can do.
+void showCardMenu(
+  BuildContext context,
+  ChatController controller,
+  ChatMessage message,
+) {
+  final pinned = controller.state.pins.any((p) => p.seq == message.seq);
+  showModalBottomSheet<void>(
+    context: context,
+    builder: (_) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ListTile(
+            leading: const Icon(Icons.reply_rounded),
+            title: const Text('Reply'),
+            onTap: () {
+              Navigator.pop(context);
+              controller.replyTo(message);
+            },
+          ),
+          ListTile(
+            leading: Icon(pinned ? Icons.push_pin : Icons.push_pin_outlined),
+            title: Text(pinned ? 'Unpin' : 'Pin'),
+            onTap: () {
+              Navigator.pop(context);
+              if (pinned) {
+                controller.unpin(message.seq);
+              } else {
+                controller.pin(message);
+              }
+            },
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 Map<String, dynamic> _personOf(Object? raw) =>

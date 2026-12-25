@@ -118,6 +118,7 @@ class ApiPaths {
   static String messageTranslate(String id, int seq) =>
       '/conversations/$id/messages/$seq/translate';
   static String messagePins(String id) => '/conversations/$id/messages/pins';
+  static String threadRemedies(String id) => '/conversations/$id/remedies';
   static String messageReport(String id, int seq) =>
       '/conversations/$id/messages/$seq/report';
   static String typing(String id) => '/conversations/$id/typing';

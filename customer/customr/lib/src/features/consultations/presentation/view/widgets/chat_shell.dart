@@ -289,7 +289,7 @@ class _ChatShellState extends State<ChatShell> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          const Positioned.fill(child: _TiledWallpaper()),
+          const Positioned.fill(child: ChatWallpaper()),
           Column(
             children: [
               if (_searching)
@@ -312,6 +312,11 @@ class _ChatShellState extends State<ChatShell> {
                   // The customer's own profile or match: its kundali, or the
                   // match report. Customer cannot open it.
                   onOpenShared: null,
+                  onOpenRemedy: (r) => context.push(
+                    r.isOrdered
+                        ? Routes.storeOrder(r.orderId)
+                        : Routes.storeProduct(r.slug, recommendationId: r.id),
+                  ),
                   // Waiting, live billing, the wrap-up and starting again — all of
                   // it the last thing in the conversation, not bars around it.
                   footer: ThreadSessionCard(
@@ -331,8 +336,9 @@ class _ChatShellState extends State<ChatShell> {
   }
 }
 
-class _TiledWallpaper extends StatelessWidget {
-  const _TiledWallpaper();
+/// The pattern behind a chat; the booking chat uses it too.
+class ChatWallpaper extends StatelessWidget {
+  const ChatWallpaper({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -53,6 +53,10 @@ abstract class ChatTransport {
   /// `abuse` | `spam` | `inappropriate` | `other`.
   Future<void> reportMessage(int seq, String reason);
 
+  /// Every remedy suggested in this thread as it stands now, as the maps
+  /// `RemedyOffer.fromMap` reads.
+  Future<List<Map<String, dynamic>>> remedies();
+
   /// Pinned messages, shared by both participants.
   Future<List<ChatPin>> pins();
   Future<void> pin(int seq);

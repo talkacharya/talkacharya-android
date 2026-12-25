@@ -37,6 +37,10 @@ String? locationForUri(Uri uri) {
       if (id == 'orders' && order != null) return '/my-store/orders/$order';
       return '/my-store';
     case 'store':
+      // talkacharya://store/bookings/<id>/chat — a message about a pooja.
+      if (id == 'bookings' && segments.length > 3 && segments[3] == 'chat') {
+        return '/my-store/bookings/${segments[2]}/chat';
+      }
       // talkacharya://astro/store/consults/<id> — a consult-before-buying
       // call's verdict; it is decided in their store.
       return '/my-store';

@@ -1,3 +1,5 @@
+import 'package:talkacharya_call/talkacharya_call.dart' show BookingCall;
+
 /// Typed view of the Centrifugo frames the customer shell reacts to on the
 /// personal `user:{id}` channel. See backend/docs/realtime.md.
 ///
@@ -30,6 +32,16 @@ sealed class RealtimeEvent {
       case 'queue.removed':
         return QueueRemoved(
           astrologerName: _nested(data, 'astrologer', 'display_name'),
+        );
+      case 'booking.call':
+        return BookingCallEvent(BookingCall.fromMap(data));
+      case 'booking.message':
+        return BookingMessage(
+          bookingId: data['booking']?.toString() ?? '',
+          threadId: data['conversation']?.toString() ?? '',
+          title: data['title']?.toString() ?? '',
+          preview: data['preview']?.toString() ?? '',
+          seq: (data['seq'] as num?)?.toInt() ?? 0,
         );
       case 'chat.new_message':
         return NewChatMessage(
@@ -125,6 +137,30 @@ class ConsultationEvent extends RealtimeEvent {
   /// requested | accepted | started | ended | rejected | expired | cancelled | no_show
   final String kind;
   final String? consultationId;
+}
+
+/// A call about a booked pooja rang, was answered or ended.
+class BookingCallEvent extends RealtimeEvent {
+  const BookingCallEvent(this.call);
+  final BookingCall call;
+}
+
+/// A message in the chat of a booked pooja.
+class BookingMessage extends RealtimeEvent {
+  const BookingMessage({
+    required this.bookingId,
+    required this.threadId,
+    required this.title,
+    required this.preview,
+    this.seq = 0,
+  });
+  final String bookingId;
+  final String threadId;
+
+  /// The pooja.
+  final String title;
+  final String preview;
+  final int seq;
 }
 
 class NewChatMessage extends RealtimeEvent {

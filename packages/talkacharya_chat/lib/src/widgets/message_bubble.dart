@@ -7,10 +7,13 @@ import 'package:intl/intl.dart';
 import '../engine/chat_controller.dart';
 import '../models/chat_enums.dart';
 import '../models/chat_message.dart';
+import '../models/remedy_offer.dart';
 import '../ports/chat_media.dart';
+import 'booking_welcome_card.dart';
 import 'local_attachment.dart';
 import 'quoted_and_share.dart';
 import 'receipt_ticks.dart';
+import 'remedy_card.dart';
 import 'voice_note_bubble.dart';
 
 /// One chat message. System events render as a centered chip; everyone else as a
@@ -23,6 +26,7 @@ class MessageBubble extends StatefulWidget {
     this.continuesBelow = false,
     this.systemLabel,
     this.onOpenShared,
+    this.onOpenRemedy,
     super.key,
   });
 
@@ -36,6 +40,9 @@ class MessageBubble extends StatefulWidget {
 
   /// Opens what a shared-details card is about; see [KundaliCard.onOpen].
   final void Function(SharedDetails details)? onOpenShared;
+
+  /// Opens a suggested remedy; see [RemedyCard.onOpen].
+  final void Function(RemedyOffer remedy)? onOpenRemedy;
 
   /// Part of a run from the same sender: tighten the gap above, and square the
   /// corner that faces it.
@@ -70,6 +77,22 @@ class _MessageBubbleState extends State<MessageBubble> {
         message: m,
         controller: c,
         onOpen: widget.onOpenShared,
+      );
+    }
+
+    if (m.remedy != null) {
+      return RemedyCard(
+        message: m,
+        controller: c,
+        onOpen: widget.onOpenRemedy,
+      );
+    }
+
+    // The words need the names; a line without them stays a plain one.
+    if (m.systemEvent == 'booking_confirmed' && m.meta['product'] != null) {
+      return BookingWelcomeCard(
+        message: m,
+        forAstrologer: c.identity.role == ParticipantRole.astrologer,
       );
     }
 

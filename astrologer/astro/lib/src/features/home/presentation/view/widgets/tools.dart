@@ -193,12 +193,6 @@ List<ToolGroup> buildToolGroups(BuildContext context) {
         () => context.push(Routes.referral),
       ),
       ToolAction(
-        AstroPalette.water,
-        Icons.add_a_photo_rounded,
-        l.wsGallery,
-        () => context.push(Routes.gallery),
-      ),
-      ToolAction(
         AstroPalette.fire,
         Icons.play_circle_rounded,
         l.wsTraining,

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -15,7 +14,6 @@ import '../../../../core/theme/app_theme.dart';
 import '../../../../shared/widgets/language_quick_button.dart';
 import '../../../../shared/widgets/settings_widgets.dart';
 import '../../../auth/presentation/bloc/auth/auth_bloc.dart';
-import '../../../home/presentation/view/widgets/profile_strength_card.dart';
 import '../../../notifications/presentation/view/notification_bell.dart';
 import '../../data/profile_api.dart';
 import '../widgets/verification_badge.dart';
@@ -147,7 +145,6 @@ class _ProfilePageState extends State<ProfilePage> {
               physics: const AlwaysScrollableScrollPhysics(),
               slivers: [
                 SliverToBoxAdapter(child: _IdentityCard(profile: p)),
-                const SliverToBoxAdapter(child: ProfileStrengthCard()),
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                   sliver: SliverList.list(
@@ -162,12 +159,6 @@ class _ProfilePageState extends State<ProfilePage> {
                             subtitle: l.pubMenuSub,
                             onTap: () => context.push(Routes.profilePublic),
                           ),
-                          // MenuRow(
-                          //   icon: Icons.edit_rounded,
-                          //   title: l.profileEdit,
-                          //   subtitle: l.profileEditSub,
-                          //   onTap: () => context.push(Routes.profileEdit),
-                          // ),
                           MenuRow(
                             icon: Icons.currency_rupee_rounded,
                             hue: AstroPalette.money,
@@ -358,47 +349,17 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 }
 
-/// Who they are, in one light card: photo (tap to change), name, headline,
-/// verification, and four numbers under a hairline.
-class _IdentityCard extends StatefulWidget {
+class _IdentityCard extends StatelessWidget {
   const _IdentityCard({required this.profile});
 
   final AstroProfile? profile;
-
-  @override
-  State<_IdentityCard> createState() => _IdentityCardState();
-}
-
-class _IdentityCardState extends State<_IdentityCard> {
-  bool _uploading = false;
-
-  Future<void> _changePhoto() async {
-    final l = context.l10n;
-    final bloc = context.read<AuthBloc>();
-    final picked = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      maxWidth: 1024,
-      imageQuality: 85,
-    );
-    if (picked == null || !mounted) return;
-    setState(() => _uploading = true);
-    try {
-      final user = await getIt<ProfileApi>().uploadAvatar(picked.path);
-      bloc.add(AuthUserUpdated(user));
-      if (mounted) showToast(context, l.profilePhotoUpdated);
-    } catch (_) {
-      if (mounted) showToast(context, l.profilePhotoFailed);
-    } finally {
-      if (mounted) setState(() => _uploading = false);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     final brand = context.brand;
     final theme = Theme.of(context);
     final user = context.select((AuthBloc b) => b.state.user);
-    final p = widget.profile;
+    final p = profile;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -414,11 +375,11 @@ class _IdentityCardState extends State<_IdentityCard> {
           children: [
             Row(
               children: [
-                _AvatarButton(
+                HueAvatar(
                   name: user?.shortName ?? '',
                   url: user?.avatar,
-                  busy: _uploading,
-                  onTap: _uploading ? null : _changePhoto,
+                  hue: AstroPalette.career,
+                  size: 60,
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -455,85 +416,6 @@ class _IdentityCardState extends State<_IdentityCard> {
             Divider(height: 1, color: brand.hairline),
             const SizedBox(height: 10),
             _StatStrip(profile: p),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AvatarButton extends StatelessWidget {
-  const _AvatarButton({
-    required this.name,
-    required this.url,
-    required this.busy,
-    required this.onTap,
-  });
-
-  final String name;
-  final String? url;
-  final bool busy;
-  final VoidCallback? onTap;
-
-  static const _size = 60.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final l = context.l10n;
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      button: true,
-      label: l.profileChangePhoto,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                HueAvatar(
-                  name: name,
-                  url: url,
-                  hue: AstroPalette.career,
-                  size: _size,
-                ),
-                if (busy)
-                  const SizedBox.square(
-                    dimension: _size,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Color(0x88000000),
-                      ),
-                      child: Padding(
-                        padding: EdgeInsets.all(18),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            Positioned(
-              right: -2,
-              bottom: -2,
-              child: Container(
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  color: scheme.primary,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: scheme.surface, width: 2),
-                ),
-                child: Icon(
-                  Icons.photo_camera_rounded,
-                  size: 12,
-                  color: scheme.onPrimary,
-                ),
-              ),
-            ),
           ],
         ),
       ),

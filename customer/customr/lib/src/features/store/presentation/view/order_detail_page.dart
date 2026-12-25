@@ -707,7 +707,14 @@ class _LineTile extends StatelessWidget {
             ),
           if (booking != null) ...[
             const SizedBox(height: 8),
-            BookingCard(booking: booking, showTitle: false),
+            BookingCard(
+              booking: booking,
+              showTitle: false,
+              onChatClosed: () {
+                if (!context.mounted) return;
+                context.read<OrderDetailCubit>().load(silent: true);
+              },
+            ),
             if (booking.proofs.isNotEmpty) ...[
               const SizedBox(height: 8),
               Wrap(

@@ -181,6 +181,11 @@ class _Transport implements ChatTransport {
 
   @override
   Future<List<ChatMessage>> search(String query) async => const [];
+  List<Map<String, dynamic>> suggested = const [];
+
+  @override
+  Future<List<Map<String, dynamic>>> remedies() async => suggested;
+
   @override
   Future<List<ChatPin>> pins() async => const [];
   @override

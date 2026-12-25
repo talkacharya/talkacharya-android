@@ -31,6 +31,8 @@ import '../../../consultations/presentation/room_presence.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
 
+import '../../../../shared/widgets/settings_widgets.dart' show showToast;
+
 /// Signed-in container: the 5 tab navigators (cross-faded, see
 /// [AnimatedBranchContainer]), a floating cosmic bottom nav, an offline banner,
 /// and realtime handling (incoming requests).
@@ -127,6 +129,27 @@ class _AppShellState extends State<AppShell> {
           // No tone: in-app chat is silent (the tray rings only when the app is
           // not in front). A light tap says a message came.
           HapticService.light();
+        }
+      case BookingCallEvent(:final call):
+        // Minimized, or its page gone: nobody else would end it.
+        final hub = getIt<CallHub>();
+        if (call.isOver && hub.isFor(call.ringId)) {
+          unawaited(hub.controller?.onConsultationEnded());
+        }
+      case BookingMessage(
+        :final threadId,
+        :final title,
+        :final preview,
+        :final seq,
+      ):
+        // Not in the Chats tab, so say it: a toast, no tone.
+        if (!getIt<RoomPresence>().isOpen(threadId)) {
+          unawaited(reportChatDelivered(getIt<Dio>(), threadId, seq));
+          HapticService.light();
+          showToast(
+            context,
+            [title, preview].where((s) => s.isNotEmpty).join(': '),
+          );
         }
       case RequestRemoved(:final consultationId):
         // Withdrawn, timed out or a no-show: the tray, the lock-screen ringing

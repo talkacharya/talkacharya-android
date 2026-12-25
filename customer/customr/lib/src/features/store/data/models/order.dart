@@ -137,14 +137,26 @@ class ServiceBooking extends Equatable {
     this.scheduledFor,
     this.performedAt,
     this.proofUploadedAt,
+    this.sessionSummary = '',
     this.proofs = const [],
     this.package = '',
     this.recommendedBy = '',
     this.sellerName = '',
     this.sellerKind = '',
+    this.hasChat = false,
+    this.chatOpen = false,
+    this.chatUnread = 0,
   });
 
   final String id;
+
+  /// The chat with the astrologer who performs it. Temple and platform
+  /// bookings have none.
+  final bool hasChat;
+
+  /// It still takes messages; after the booking it is only read.
+  final bool chatOpen;
+  final int chatUnread;
   final String orderId;
   final String productTitle;
   final String package;
@@ -164,6 +176,7 @@ class ServiceBooking extends Equatable {
   final DateTime? scheduledFor;
   final DateTime? performedAt;
   final DateTime? proofUploadedAt;
+  final String sessionSummary;
   final List<ServiceProof> proofs;
 
   bool get hasProof => proofs.isNotEmpty;
@@ -181,15 +194,19 @@ class ServiceBooking extends Equatable {
     scheduledFor: jDate(j['scheduled_for']),
     performedAt: jDate(j['performed_at']),
     proofUploadedAt: jDate(j['proof_uploaded_at']),
+    sessionSummary: j['session_summary']?.toString() ?? '',
     proofs: jList(j['proofs'], ServiceProof.fromJson),
     package: jStr(j['package']),
+    hasChat: jMapOrNull(j['chat']) != null,
+    chatOpen: jBool(jMap(j['chat'])['open']),
+    chatUnread: int.tryParse('${jMap(j['chat'])['unread'] ?? 0}') ?? 0,
     recommendedBy: jStr(jMap(j['recommended_by'])['name']),
     sellerName: jStr(jMap(j['seller'])['name']),
     sellerKind: jStr(jMap(j['seller'])['kind']),
   );
 
   @override
-  List<Object?> get props => [id, status, proofs];
+  List<Object?> get props => [id, status, proofs, sessionSummary, chatOpen, chatUnread];
 }
 
 class OrderLine extends Equatable {
