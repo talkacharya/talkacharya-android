@@ -2,18 +2,25 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:talkacharya_ui/talkacharya_ui.dart';
 
-/// Phone-number field for the sign-in screen: a fixed 🇮🇳 +91 prefix and a
-/// 10-digit entry, drawn in the app's theme. The [controller] holds the raw
-/// digits.
+import '../../../../../core/l10n/l10n.dart';
+import '../../../../../core/utils/countries.dart';
+
+/// Phone-number field for the sign-in screen: the [country]'s flag and dialling
+/// code, which open the country list, and the number itself. The [controller]
+/// holds the raw digits without the dialling code.
 class PhoneNumberField extends StatefulWidget {
   const PhoneNumberField({
     required this.controller,
+    required this.country,
+    required this.onCountryTap,
     required this.onSubmit,
     this.enabled = true,
     super.key,
   });
 
   final TextEditingController controller;
+  final Country country;
+  final VoidCallback onCountryTap;
   final VoidCallback? onSubmit;
   final bool enabled;
 
@@ -49,12 +56,12 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final brand = context.brand;
-    final complete = widget.controller.text.length == 10;
+    final complete = widget.country.accepts(widget.controller.text);
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       curve: Curves.easeOut,
-      padding: const EdgeInsets.only(left: 16, right: 12),
+      padding: const EdgeInsets.only(left: 8, right: 12),
       decoration: BoxDecoration(
         color: scheme.surfaceContainerHighest.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(16),
@@ -73,20 +80,44 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
       ),
       child: Row(
         children: [
-          const Text('🇮🇳', style: TextStyle(fontSize: 22)),
-          const SizedBox(width: 8),
-          Text(
-            '+91',
-            style: TextStyle(
-              color: brand.ink,
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
+          Semantics(
+            button: true,
+            label: context.l10n.authCountryTitle,
+            child: InkWell(
+              onTap: widget.enabled ? widget.onCountryTap : null,
+              borderRadius: BorderRadius.circular(12),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 12, 2, 12),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      widget.country.flag,
+                      style: const TextStyle(fontSize: 22),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      '+${widget.country.dial}',
+                      style: TextStyle(
+                        color: brand.ink,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Icon(
+                      Icons.arrow_drop_down_rounded,
+                      color: brand.inkMuted,
+                      size: 22,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
           Container(
             width: 1,
             height: 24,
-            margin: const EdgeInsets.symmetric(horizontal: 14),
+            margin: const EdgeInsets.only(left: 4, right: 14),
             color: brand.hairline,
           ),
           Expanded(
@@ -97,7 +128,7 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
               autofocus: true,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.done,
-              maxLength: 10,
+              maxLength: widget.country.maxDigits,
               cursorColor: scheme.primary,
               style: TextStyle(
                 color: brand.ink,
@@ -115,7 +146,9 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 disabledBorder: InputBorder.none,
-                hintText: '00000 00000',
+                hintText: widget.country.isIndia
+                    ? '00000 00000'
+                    : '000 000 000',
                 hintStyle: TextStyle(
                   color: brand.inkMuted.withValues(alpha: 0.5),
                   letterSpacing: 2,

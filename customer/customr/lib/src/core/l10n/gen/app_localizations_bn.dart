@@ -8176,4 +8176,13 @@ class AppLocalizationsBn extends AppLocalizations {
   String storeWalletOfferMoney(String amount) {
     return '$amount offer money is for consultations, not the store';
   }
+
+  @override
+  String get authCountryTitle => 'Choose your country';
+
+  @override
+  String get authCountrySearch => 'Search country or code';
+
+  @override
+  String get authCountryNone => 'No country found';
 }

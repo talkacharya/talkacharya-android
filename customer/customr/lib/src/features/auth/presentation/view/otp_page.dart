@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pinput/pinput.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/utils/countries.dart';
 import '../bloc/login/login_cubit.dart';
 import 'widgets/auth_scaffold.dart';
 import 'widgets/primary_button.dart';
@@ -81,7 +82,9 @@ class _OtpPageState extends State<OtpPage> {
 
         return AuthScaffold(
           title: context.l10n.authOtpTitle,
-          subtitle: context.l10n.authOtpSubtitle(_prettyPhone(state.phone)),
+          subtitle: context.l10n.authOtpSubtitle(
+            _prettyPhone(state.phone, state.country),
+          ),
           onBack: () => context.read<LoginCubit>().editPhone(),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -139,13 +142,16 @@ class _OtpPageState extends State<OtpPage> {
     context.read<LoginCubit>().verifyOtp(_controller.text);
   }
 
-  /// `+919565901765` -> `+91 95659 01765`
-  static String _prettyPhone(String e164) {
+  /// `+919565901765` -> `+91 95659 01765`, `+14155550100` -> `+1 4155550100`
+  static String _prettyPhone(String e164, Country country) {
     if (e164.startsWith('+91') && e164.length == 13) {
       final n = e164.substring(3);
       return '+91 ${n.substring(0, 5)} ${n.substring(5)}';
     }
-    return e164;
+    final dial = '+${country.dial}';
+    return e164.startsWith(dial)
+        ? '$dial ${e164.substring(dial.length)}'
+        : e164;
   }
 }
 

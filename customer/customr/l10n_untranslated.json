@@ -600,7 +600,10 @@
     "rechargeGstLine",
     "walletAutoRechargeGst",
     "roomTopUpGst",
-    "storeWalletOfferMoney"
+    "storeWalletOfferMoney",
+    "authCountryTitle",
+    "authCountrySearch",
+    "authCountryNone"
   ],
 
   "gu": [
@@ -1204,7 +1207,10 @@
     "rechargeGstLine",
     "walletAutoRechargeGst",
     "roomTopUpGst",
-    "storeWalletOfferMoney"
+    "storeWalletOfferMoney",
+    "authCountryTitle",
+    "authCountrySearch",
+    "authCountryNone"
   ],
 
   "kn": [
@@ -1808,7 +1814,10 @@
     "rechargeGstLine",
     "walletAutoRechargeGst",
     "roomTopUpGst",
-    "storeWalletOfferMoney"
+    "storeWalletOfferMoney",
+    "authCountryTitle",
+    "authCountrySearch",
+    "authCountryNone"
   ],
 
   "mr": [
@@ -2412,7 +2421,10 @@
     "rechargeGstLine",
     "walletAutoRechargeGst",
     "roomTopUpGst",
-    "storeWalletOfferMoney"
+    "storeWalletOfferMoney",
+    "authCountryTitle",
+    "authCountrySearch",
+    "authCountryNone"
   ],
 
   "ta": [
@@ -3016,7 +3028,10 @@
     "rechargeGstLine",
     "walletAutoRechargeGst",
     "roomTopUpGst",
-    "storeWalletOfferMoney"
+    "storeWalletOfferMoney",
+    "authCountryTitle",
+    "authCountrySearch",
+    "authCountryNone"
   ],
 
   "te": [
@@ -3620,6 +3635,9 @@
     "rechargeGstLine",
     "walletAutoRechargeGst",
     "roomTopUpGst",
-    "storeWalletOfferMoney"
+    "storeWalletOfferMoney",
+    "authCountryTitle",
+    "authCountrySearch",
+    "authCountryNone"
   ]
 }

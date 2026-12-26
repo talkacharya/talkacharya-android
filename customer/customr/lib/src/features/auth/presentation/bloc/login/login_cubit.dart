@@ -5,6 +5,7 @@ import '../../../../../core/config/config_repository.dart';
 import '../../../../../core/network/api_exception.dart';
 import '../../../../../core/network/friendly_error.dart';
 import '../../../../../core/profile/active_profile_store.dart';
+import '../../../../../core/utils/countries.dart';
 import '../../../../../core/utils/validators.dart';
 import '../../../data/auth_repository.dart';
 import '../../../data/firebase_phone_auth.dart';
@@ -59,8 +60,14 @@ class LoginCubit extends Cubit<LoginState> {
     if (!isClosed) super.emit(state);
   }
 
-  bool get _firebaseMode =>
-      _firebase != null && (_config?.value.auth.firebase ?? false);
+  /// Whether [phone] is checked by Firebase rather than by our own SMS code.
+  bool _byFirebase(String phone) {
+    final auth = _config?.value.auth;
+    if (_firebase == null || auth == null) return false;
+    return auth.firebase || (auth.firebaseAbroad && !phone.startsWith('+91'));
+  }
+
+  void selectCountry(Country country) => emit(state.copyWith(country: country));
 
   Future<void> requestOtp(String rawPhone, {bool? acceptedTerms}) async {
     // A resend comes without the flag and keeps the answer already given.
@@ -72,7 +79,7 @@ class LoginCubit extends Cubit<LoginState> {
     }
     emit(state.copyWith(submitting: true, error: null, phone: e164));
 
-    if (_firebaseMode) {
+    if (_byFirebase(e164)) {
       await _firebase!.sendCode(
         e164,
         resendToken: state.resendToken,
@@ -115,7 +122,7 @@ class LoginCubit extends Cubit<LoginState> {
     }
     emit(state.copyWith(submitting: true, error: null));
 
-    if (_firebaseMode) {
+    if (_byFirebase(state.phone)) {
       final verificationId = state.verificationId;
       if (verificationId == null) {
         emit(state.copyWith(submitting: false, error: 'Request a new code.'));

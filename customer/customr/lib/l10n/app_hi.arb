@@ -3231,5 +3231,8 @@
   "rechargeGstLine": "GST ({percent}%)",
   "walletAutoRechargeGst": "GST मिलाकर हर बार आपके बैंक से {amount} कटेंगे।",
   "roomTopUpGst": "भुगतान पर + {percent}% GST",
-  "storeWalletOfferMoney": "{amount} ऑफ़र की राशि परामर्श के लिए है, स्टोर में नहीं चलेगी"
+  "storeWalletOfferMoney": "{amount} ऑफ़र की राशि परामर्श के लिए है, स्टोर में नहीं चलेगी",
+  "authCountryTitle": "अपना देश चुनें",
+  "authCountrySearch": "देश या कोड खोजें",
+  "authCountryNone": "कोई देश नहीं मिला"
 }

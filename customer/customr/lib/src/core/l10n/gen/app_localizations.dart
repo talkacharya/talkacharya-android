@@ -14095,6 +14095,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{amount} offer money is for consultations, not the store'**
   String storeWalletOfferMoney(String amount);
+
+  /// No description provided for @authCountryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your country'**
+  String get authCountryTitle;
+
+  /// No description provided for @authCountrySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search country or code'**
+  String get authCountrySearch;
+
+  /// No description provided for @authCountryNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No country found'**
+  String get authCountryNone;
 }
 
 class _AppLocalizationsDelegate

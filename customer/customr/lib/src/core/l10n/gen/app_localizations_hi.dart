@@ -8249,4 +8249,13 @@ class AppLocalizationsHi extends AppLocalizations {
   String storeWalletOfferMoney(String amount) {
     return '$amount ऑफ़र की राशि परामर्श के लिए है, स्टोर में नहीं चलेगी';
   }
+
+  @override
+  String get authCountryTitle => 'अपना देश चुनें';
+
+  @override
+  String get authCountrySearch => 'देश या कोड खोजें';
+
+  @override
+  String get authCountryNone => 'कोई देश नहीं मिला';
 }

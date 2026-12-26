@@ -4791,5 +4791,8 @@
   "roomTopUpGst": "+ {percent}% GST when you pay",
   "@roomTopUpGst": {"placeholders": {"percent": {"type": "String"}}},
   "storeWalletOfferMoney": "{amount} offer money is for consultations, not the store",
-  "@storeWalletOfferMoney": {"placeholders": {"amount": {"type": "String"}}}
+  "@storeWalletOfferMoney": {"placeholders": {"amount": {"type": "String"}}},
+  "authCountryTitle": "Choose your country",
+  "authCountrySearch": "Search country or code",
+  "authCountryNone": "No country found"
 }

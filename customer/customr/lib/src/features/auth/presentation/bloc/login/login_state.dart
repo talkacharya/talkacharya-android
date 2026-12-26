@@ -6,6 +6,7 @@ class LoginState extends Equatable {
   const LoginState({
     this.step = LoginStep.enterPhone,
     this.phone = '',
+    this.country = Country.india,
     this.submitting = false,
     this.error,
     this.challengeExpiresAt,
@@ -16,6 +17,10 @@ class LoginState extends Equatable {
 
   final LoginStep step;
   final String phone;
+
+  /// Picked on the phone step; kept here so going back from the code doesn't
+  /// put it back to India.
+  final Country country;
   final bool submitting;
   final String? error;
   final DateTime? challengeExpiresAt;
@@ -32,6 +37,7 @@ class LoginState extends Equatable {
   LoginState copyWith({
     LoginStep? step,
     String? phone,
+    Country? country,
     bool? submitting,
     String? error,
     DateTime? challengeExpiresAt,
@@ -43,6 +49,7 @@ class LoginState extends Equatable {
     return LoginState(
       step: step ?? this.step,
       phone: phone ?? this.phone,
+      country: country ?? this.country,
       submitting: submitting ?? this.submitting,
       error: error,
       challengeExpiresAt: challengeExpiresAt ?? this.challengeExpiresAt,
@@ -56,6 +63,7 @@ class LoginState extends Equatable {
   List<Object?> get props => [
     step,
     phone,
+    country,
     submitting,
     error,
     challengeExpiresAt,

@@ -73,11 +73,13 @@ abstract class ConfigFeatures with _$ConfigFeatures {
 
 /// Which login method the app should use (`GET /api/v1/config` -> `auth`).
 /// `firebase` true → run the firebase_auth phone flow and POST /auth/firebase;
-/// otherwise the built-in OTP flow (POST /auth/otp/*).
+/// otherwise the built-in OTP flow (POST /auth/otp/*). `firebase_abroad` true → numbers
+/// outside India use Firebase even then: our SMS provider can't reach them.
 @freezed
 abstract class ConfigAuth with _$ConfigAuth {
   const factory ConfigAuth({
     @Default(false) bool firebase,
+    @JsonKey(name: 'firebase_abroad') @Default(false) bool firebaseAbroad,
     @Default(true) bool otp,
     @JsonKey(name: 'firebase_project_id') @Default('') String firebaseProjectId,
   }) = _ConfigAuth;

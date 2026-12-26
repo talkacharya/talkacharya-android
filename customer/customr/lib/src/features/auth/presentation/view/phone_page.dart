@@ -4,8 +4,10 @@ import 'package:talkacharya_ui/talkacharya_ui.dart';
 
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/session_end.dart';
+import '../../../../core/utils/countries.dart';
 import '../bloc/login/login_cubit.dart';
 import 'widgets/auth_scaffold.dart';
+import 'widgets/country_picker.dart';
 import 'widgets/legal_consent.dart';
 import 'widgets/phone_field.dart';
 import 'widgets/primary_button.dart';
@@ -65,7 +67,7 @@ class _PhonePageState extends State<PhonePage> {
         listenWhen: (a, b) => a.error != b.error && b.error != null,
         listener: (context, state) => _say(context, state.error!),
         builder: (context, state) {
-          final valid = _controller.text.length == 10;
+          final valid = state.country.accepts(_controller.text);
 
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -80,6 +82,8 @@ class _PhonePageState extends State<PhonePage> {
               const SizedBox(height: 10),
               PhoneNumberField(
                 controller: _controller,
+                country: state.country,
+                onCountryTap: () => _pickCountry(context, state.country),
                 enabled: !state.submitting,
                 onSubmit: valid ? () => _submit(context) : null,
               ),
@@ -114,6 +118,14 @@ class _PhonePageState extends State<PhonePage> {
       );
   }
 
+  Future<void> _pickCountry(BuildContext context, Country current) async {
+    final cubit = context.read<LoginCubit>();
+    final picked = await showCountryPicker(context, current);
+    if (picked == null || !mounted) return;
+    if (_controller.text.length > picked.maxDigits) _controller.clear();
+    cubit.selectCountry(picked);
+  }
+
   void _submit(BuildContext context) {
     FocusScope.of(context).unfocus();
     if (!_accepted) {
@@ -121,8 +133,10 @@ class _PhonePageState extends State<PhonePage> {
       _say(context, context.l10n.authAgreeRequired);
       return;
     }
-    context.read<LoginCubit>().requestOtp(
-      _controller.text,
+    final cubit = context.read<LoginCubit>();
+    final country = cubit.state.country;
+    cubit.requestOtp(
+      country.isIndia ? _controller.text : country.number(_controller.text),
       acceptedTerms: true,
     );
   }
