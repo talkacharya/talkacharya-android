@@ -83,8 +83,6 @@ void main() {
     test('parses decimal strings, percentages and the trend', () {
       final s = _stats();
       expect(s.net, 1200);
-      expect(s.gross, 1500);
-      expect(s.commission, 300);
       expect(s.completed, 8);
       expect(s.acceptanceRate, 90);
       expect(s.minutes, 95.5);
@@ -257,15 +255,13 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
 
-    testWidgets('shows net earnings, the fee split and the line', (
-      tester,
-    ) async {
+    testWidgets('shows the earnings and the line, never a fee', (tester) async {
       when(
         () => api.stats(days: any(named: 'days')),
       ).thenAnswer((i) async => _stats(i.namedArguments[#days] as int));
       await pump(tester);
       expect(find.text('₹1,200'), findsOneWidget);
-      expect(find.textContaining('Platform fee ₹300'), findsOneWidget);
+      expect(find.textContaining('fee'), findsNothing);
       expect(find.byType(CustomPaint), findsWidgets);
 
       await tester.tap(find.text('30D'));

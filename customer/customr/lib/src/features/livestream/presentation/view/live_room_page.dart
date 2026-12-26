@@ -17,6 +17,8 @@ import '../../../gifting/presentation/widgets/gift_art.dart';
 import '../../data/live_adapters.dart';
 import '../../data/livestream_api.dart';
 import '../../data/models/live_stream_summary.dart';
+import '../../../wallet/presentation/cubit/wallet_cubit.dart';
+import '../../../wallet/presentation/view/recharge_sheet.dart';
 import 'widgets/live_call_widgets.dart';
 import 'widgets/call_photo_strip.dart';
 import 'widgets/live_chat_image.dart';
@@ -570,6 +572,20 @@ class _ComposerState extends State<_Composer> {
       hostName: widget.hostName,
     );
     if (mode == null || !mounted) return;
+    // The line is only open to someone who can pay for a minute: offer the
+    // top-up here rather than a refusal.
+    final quote = widget.state.callQuote;
+    final rate = double.tryParse(quote.rateFor(mode) ?? '') ?? 0;
+    double? balance() =>
+        context.read<WalletCubit>().state.primaryFor(quote.currency)?.spendable;
+    final have = balance();
+    if (have != null && have < rate) {
+      await showRechargeSheet(
+        context,
+        forAstrologer: RechargeFor(name: widget.hostName, perMinute: rate),
+      );
+      if (!mounted || (balance() ?? 0) < rate) return;
+    }
     await cubit.requestCall(mode);
   }
 

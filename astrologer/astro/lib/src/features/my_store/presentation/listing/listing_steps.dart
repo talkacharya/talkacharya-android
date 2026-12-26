@@ -655,9 +655,6 @@ class EarningLine extends StatelessWidget {
     if (fee == null || p == null || p <= 0) return const SizedBox.shrink();
     final gst = state.options?.commissionGstPercent ?? 18;
     final get = p - p * fee / 100 * (1 + gst / 100);
-    final feeText = fee == fee.roundToDouble()
-        ? fee.toStringAsFixed(0)
-        : fee.toStringAsFixed(1);
     final brand = context.brand;
     return Container(
       margin: const EdgeInsets.only(bottom: kFieldGap),
@@ -682,7 +679,7 @@ class EarningLine extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  l.lwYouGetHint(feeText),
+                  l.lwYouGetHint,
                   style: Theme.of(
                     context,
                   ).textTheme.bodySmall?.copyWith(color: brand.inkMuted),

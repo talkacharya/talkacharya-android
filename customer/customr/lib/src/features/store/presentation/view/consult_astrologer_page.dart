@@ -415,7 +415,7 @@ class _AstrologerTile extends StatelessWidget {
         toast(l.storeConsultLowBalance);
         await showRechargeSheet(
           context,
-          initialAmount: (required * (options?.preauthMinutes ?? 5)).ceil(),
+          forAstrologer: RechargeFor(name: a.name, perMinute: required),
         );
       case ConsultAstrologerBusy():
         toast(l.storeConsultBusy(a.name));

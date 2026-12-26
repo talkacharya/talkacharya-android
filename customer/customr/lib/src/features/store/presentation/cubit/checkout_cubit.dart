@@ -222,6 +222,7 @@ class CheckoutCubit extends Cubit<CheckoutState> {
         taxIncluded: q.taxIncluded,
         grandTotal: q.grandTotal,
         walletAvailable: q.walletAvailable,
+        walletOfferMoney: q.walletOfferMoney,
         walletAmount: q.walletAmount,
         gatewayAmount: q.gatewayAmount,
       );

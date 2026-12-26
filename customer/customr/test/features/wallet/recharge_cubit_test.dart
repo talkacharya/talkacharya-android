@@ -42,6 +42,7 @@ void main() {
       () => repo.createRecharge(
         amount: any(named: 'amount'),
         currency: any(named: 'currency'),
+        offerCode: any(named: 'offerCode'),
       ),
     ).thenAnswer((_) async => _order);
     when(() => wallet.refreshBalance()).thenAnswer((_) async {});

@@ -121,6 +121,7 @@ class CheckoutQuote extends Equatable {
     this.taxIncluded = 0,
     this.grandTotal = 0,
     this.walletAvailable = 0,
+    this.walletOfferMoney = 0,
     this.walletAmount = 0,
     this.gatewayAmount = 0,
   });
@@ -135,6 +136,9 @@ class CheckoutQuote extends Equatable {
   final double taxIncluded;
   final double grandTotal;
   final double walletAvailable;
+
+  /// In the wallet too, but from a recharge offer: the store doesn't take it.
+  final double walletOfferMoney;
   final double walletAmount;
   final double gatewayAmount;
 
@@ -155,6 +159,7 @@ class CheckoutQuote extends Equatable {
     taxIncluded: jNum(j['tax_included']),
     grandTotal: jNum(j['grand_total']),
     walletAvailable: jNum(j['wallet_available']),
+    walletOfferMoney: jNum(j['wallet_offer_money']),
     walletAmount: jNum(j['wallet_amount']),
     gatewayAmount: jNum(j['gateway_amount']),
   );

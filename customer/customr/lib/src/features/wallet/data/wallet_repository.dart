@@ -13,11 +13,22 @@ class WalletRepository {
   final WalletApi _api;
   final ConfigRepository _config;
 
+  /// GST (%) the server last said it adds on top of a recharge. Until it has
+  /// been asked, the rate it is in India: better to announce it than to have
+  /// the payment screen come up with a higher figure.
+  double get gstPercent => _gstPercent;
+  double _gstPercent = 18;
+
+  /// The GST on a recharge of [amount]. The server works out the real charge.
+  double gstOn(num amount) => (amount * _gstPercent).round() / 100;
+
   Future<List<WalletBalance>> balances() => _api.balances();
 
-  Future<WalletPacks> packs({String? currency}) async {
+  Future<WalletPacks> packs({String? currency, double? perMinute}) async {
     try {
-      return await _api.packs(currency: currency);
+      final packs = await _api.packs(currency: currency, perMinute: perMinute);
+      _gstPercent = packs.gstPercent ?? _gstPercent;
+      return packs;
     } catch (_) {
       final min =
           double.tryParse(_config.value.minRecharge.amount)?.round() ?? 100;
@@ -25,7 +36,13 @@ class WalletRepository {
       return WalletPacks(
         currency: cur,
         minRecharge: min.toDouble(),
-        packs: RechargePack.fallback(minRecharge: min, currency: cur),
+        packs: perMinute != null && perMinute > 0
+            ? RechargePack.forRate(
+                perMinute: perMinute,
+                minRecharge: min,
+                currency: cur,
+              )
+            : RechargePack.fallback(minRecharge: min, currency: cur),
       );
     }
   }
@@ -60,7 +77,22 @@ class WalletRepository {
   Future<RechargeOrder> createRecharge({
     required num amount,
     String? currency,
-  }) => _api.createRecharge(amount: amount, currency: currency);
+    String? offerCode,
+  }) => _api.createRecharge(
+    amount: amount,
+    currency: currency,
+    offerCode: offerCode,
+  );
+
+  Future<RechargeQuote> quoteRecharge({
+    required num amount,
+    String? currency,
+    String? offerCode,
+  }) => _api.quoteRecharge(
+    amount: amount,
+    currency: currency,
+    offerCode: offerCode,
+  );
 
   Future<PaymentStatus> rechargeStatus(String paymentId) =>
       _api.rechargeStatus(paymentId);
@@ -77,15 +109,8 @@ class WalletRepository {
     razorpaySignature: razorpaySignature,
   );
 
-  Future<PromoResult> redeemPromo({
-    required String code,
-    String? currency,
-    num? rechargeAmount,
-  }) => _api.redeemPromo(
-    code: code,
-    currency: currency,
-    rechargeAmount: rechargeAmount,
-  );
+  Future<PromoResult> redeemPromo({required String code, String? currency}) =>
+      _api.redeemPromo(code: code, currency: currency);
 
   double get minRecharge =>
       double.tryParse(_config.value.minRecharge.amount) ?? 100;

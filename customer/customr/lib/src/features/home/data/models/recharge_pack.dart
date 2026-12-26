@@ -2,10 +2,8 @@ import 'package:equatable/equatable.dart';
 
 /// A recharge suggestion for the "Add money, get bonus" strip.
 ///
-/// There is no `/app/wallet/packs` endpoint yet, so these are derived on the
-/// client from `config.minRecharge` with a simple bonus ladder. When the
-/// endpoint ships, swap [suggestionsFor] for a repository call — the widget
-/// contract stays the same.
+/// From `GET /app/wallet/packs`. [suggestionsFor] stands in when that fails:
+/// plain amounts, no extras, since only the server knows what it would credit.
 class RechargePack extends Equatable {
   const RechargePack({
     required this.amount,
@@ -24,15 +22,22 @@ class RechargePack extends Equatable {
 
   /// From `GET /app/wallet/packs` → `packs[]`
   /// (`{amount, bonus, total, currency, offer_code, starter}`, all strings).
-  factory RechargePack.fromJson(Map<String, dynamic> json, {String? badge}) {
+  factory RechargePack.fromJson(Map<String, dynamic> json) {
     int n(dynamic v) => (double.tryParse('${v ?? 0}') ?? 0).round();
     return RechargePack(
       amount: n(json['amount']),
       currency: '${json['currency'] ?? 'INR'}',
       bonus: n(json['bonus']),
-      badge: badge,
+      badge: json['recommended'] == true
+          ? recommendedBadge
+          : json['popular'] == true
+          ? popularBadge
+          : null,
     );
   }
+
+  static const recommendedBadge = 'recommended';
+  static const popularBadge = 'popular';
 
   static List<RechargePack> suggestionsFor({
     required int minRecharge,
@@ -41,23 +46,9 @@ class RechargePack extends Equatable {
     final base = minRecharge < 100 ? 100 : minRecharge;
     return [
       RechargePack(amount: base, currency: currency),
-      RechargePack(
-        amount: base * 5,
-        currency: currency,
-        bonus: (base * 5 * 0.05).round(),
-      ),
-      RechargePack(
-        amount: base * 10,
-        currency: currency,
-        bonus: (base * 10 * 0.12).round(),
-        badge: 'Popular',
-      ),
-      RechargePack(
-        amount: base * 20,
-        currency: currency,
-        bonus: (base * 20 * 0.2).round(),
-        badge: 'Best value',
-      ),
+      RechargePack(amount: base * 5, currency: currency),
+      RechargePack(amount: base * 10, currency: currency),
+      RechargePack(amount: base * 20, currency: currency),
     ];
   }
 

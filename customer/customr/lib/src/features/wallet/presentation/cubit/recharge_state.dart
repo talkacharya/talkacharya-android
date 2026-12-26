@@ -16,6 +16,7 @@ class RechargeState extends Equatable {
     this.currency = 'INR',
     this.order,
     this.newBalance,
+    this.bonus = 0,
     this.pendingWebhook = false,
     this.cancelled = false,
     this.message,
@@ -30,6 +31,9 @@ class RechargeState extends Equatable {
   /// Set once the balance is confirmed; null while the webhook is still pending.
   final double? newBalance;
   final bool pendingWebhook;
+
+  /// Extra that came with it, once credited.
+  final double bonus;
 
   /// The user closed Razorpay without paying.
   final bool cancelled;
@@ -47,6 +51,7 @@ class RechargeState extends Equatable {
     String? currency,
     RechargeOrder? order,
     double? Function()? newBalance,
+    double? bonus,
     bool? pendingWebhook,
     bool? cancelled,
     String? message,
@@ -58,6 +63,7 @@ class RechargeState extends Equatable {
       currency: currency ?? this.currency,
       order: order ?? this.order,
       newBalance: newBalance != null ? newBalance() : this.newBalance,
+      bonus: bonus ?? this.bonus,
       pendingWebhook: pendingWebhook ?? this.pendingWebhook,
       cancelled: cancelled ?? this.cancelled,
       message: message,
@@ -72,6 +78,7 @@ class RechargeState extends Equatable {
     currency,
     order,
     newBalance,
+    bonus,
     pendingWebhook,
     cancelled,
     message,

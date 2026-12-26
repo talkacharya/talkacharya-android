@@ -19,6 +19,7 @@ import '../../data/pending_share.dart';
 import '../../../../core/network/friendly_error.dart';
 import '../../../../core/util/money.dart';
 import '../../../wallet/presentation/cubit/wallet_cubit.dart';
+import '../../../wallet/presentation/view/recharge_sheet.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
 
@@ -135,7 +136,9 @@ class _BookFormState extends State<_BookForm> {
     return false;
   }
 
-  Future<void> _start() async {
+  /// [paid]: tries left for a top-up that has just been made; its credit can
+  /// land a moment after checkout closes.
+  Future<void> _start({int paid = 0}) async {
     final router = GoRouter.of(context);
     final l = context.l10n;
     if (widget.isCall) {
@@ -178,8 +181,13 @@ class _BookFormState extends State<_BookForm> {
       }
     } on InsufficientBalance catch (e) {
       if (!mounted) return;
+      if (paid > 0) {
+        await Future<void>.delayed(const Duration(seconds: 2));
+        if (mounted) await _start(paid: paid - 1);
+        return;
+      }
       setState(() => _submitting = false);
-      _showRecharge(e);
+      await _topUp(e);
     } on AstrologerBusy {
       if (!mounted) return;
       setState(() => _submitting = false);
@@ -220,63 +228,33 @@ class _BookFormState extends State<_BookForm> {
     if (entry != null && mounted) Navigator.pop(context);
   }
 
-  void _showRecharge(InsufficientBalance e) {
+  /// Short on balance: add money here, sized to this astrologer's rate, and the
+  /// booking goes out on its own once it is in.
+  Future<void> _topUp(InsufficientBalance e) async {
     final l = context.l10n;
     final locale = Localizations.localeOf(context).toLanguageTag();
-    String money(String raw) =>
-        Money.format(double.tryParse(raw) ?? 0, e.currency, locale: locale);
+    String money(num v) => Money.format(v, e.currency, locale: locale);
 
     // The server's `available` is balance minus live reservations and can come
     // back negative; show the floor, and name the reservation separately rather
     // than asking someone to make sense of "you have −₹1,472".
     final available = double.tryParse(e.available) ?? 0;
     final held = context.read<WalletCubit>().state.primaryFor(e.currency)?.held;
-
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l.bookLowBalanceTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l.bookLowBalanceBody(
-                money(e.required),
-                Money.format(
-                  available > 0 ? available : 0,
-                  e.currency,
-                  locale: locale,
-                ),
-              ),
-            ),
-            if (held != null && held > 0.005) ...[
-              const SizedBox(height: 8),
-              Text(
-                l.bookLowBalanceHeld(
-                  Money.format(held, e.currency, locale: locale),
-                ),
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(l.commonNotNow),
-          ),
-          FilledButton(
-            onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context); // close the sheet too
-              context.push('/wallet');
-            },
-            child: Text(l.walletAddMoney),
-          ),
-        ],
+    final paid = await showRechargeSheet(
+      context,
+      forAstrologer: RechargeFor(
+        name: widget.astrologerName,
+        perMinute: widget.ratePerMinute,
       ),
+      note: [
+        l.bookLowBalanceBody(
+          money(double.tryParse(e.required) ?? 0),
+          money(available > 0 ? available : 0),
+        ),
+        if (held != null && held > 0.005) l.bookLowBalanceHeld(money(held)),
+      ].join(' '),
     );
+    if (paid && mounted) await _start(paid: 3);
   }
 
   @override

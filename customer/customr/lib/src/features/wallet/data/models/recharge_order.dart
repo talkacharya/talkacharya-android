@@ -47,6 +47,7 @@ class PaymentStatus extends Equatable {
     required this.currency,
     this.method = '',
     this.capturedAt,
+    this.bonus = 0,
   });
 
   final String paymentId;
@@ -55,6 +56,9 @@ class PaymentStatus extends Equatable {
   final String currency;
   final String method;
   final DateTime? capturedAt;
+
+  /// Extra credited with this recharge.
+  final double bonus;
 
   factory PaymentStatus.fromJson(Map<String, dynamic> json) {
     final raw = '${json['status'] ?? 'created'}';
@@ -69,6 +73,7 @@ class PaymentStatus extends Equatable {
       amount: double.tryParse('${json['amount'] ?? 0}') ?? 0,
       currency: '${json['currency'] ?? 'INR'}',
       method: '${json['method'] ?? ''}',
+      bonus: double.tryParse('${json['bonus'] ?? 0}') ?? 0,
       capturedAt: DateTime.tryParse('${json['captured_at'] ?? ''}')?.toLocal(),
     );
   }

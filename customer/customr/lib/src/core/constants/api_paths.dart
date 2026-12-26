@@ -64,6 +64,7 @@ class ApiPaths {
   static const walletPacks = '/app/wallet/packs';
   static const walletTransactions = '/app/wallet/transactions';
   static const walletRecharge = '/app/wallet/recharge';
+  static const rechargeQuote = '/app/wallet/recharge/quote';
   static String rechargeStatus(String id) => '/app/wallet/recharge/$id';
   static String rechargeVerify(String id) => '/app/wallet/recharge/$id/verify';
   static const promoRedeem = '/app/promo/redeem';

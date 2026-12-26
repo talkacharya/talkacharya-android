@@ -133,7 +133,6 @@ class _DetailView extends StatelessWidget {
     final brand = context.brand;
     final pending = c.isRequested;
     final rate = double.tryParse(c.rateSnapshot) ?? 0;
-    final gross = double.tryParse(c.grossAmount) ?? 0;
     final earned = double.tryParse(c.astrologerAmount) ?? 0;
 
     final sections = <Widget>[
@@ -176,7 +175,6 @@ class _DetailView extends StatelessWidget {
       ),
       if (c.isEnded)
         _EarningsCard(
-          gross: Money.format(gross, c.currency),
           earned: Money.format(earned, c.currency),
           rating: c.rating,
         ),
@@ -479,13 +477,8 @@ class _Row extends StatelessWidget {
 
 /// Gold-accented "you earned" summary with the customer's rating.
 class _EarningsCard extends StatelessWidget {
-  const _EarningsCard({
-    required this.gross,
-    required this.earned,
-    required this.rating,
-  });
+  const _EarningsCard({required this.earned, required this.rating});
 
-  final String gross;
   final String earned;
   final int? rating;
 
@@ -509,11 +502,6 @@ class _EarningsCard extends StatelessWidget {
             style: theme.textTheme.labelLarge?.copyWith(color: brand.onTint),
           ),
           Text(earned, style: theme.textTheme.displaySmall),
-          const SizedBox(height: 4),
-          Text(
-            '${l.detailCustomerPaid}: $gross',
-            style: theme.textTheme.bodySmall?.copyWith(color: brand.inkMuted),
-          ),
           if (rating != null) ...[
             Divider(height: 24, color: brand.hairline),
             Row(

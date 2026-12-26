@@ -3,20 +3,22 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/l10n/l10n.dart';
+import '../../../../core/network/api_exception.dart';
 import '../../../../core/router/routes.dart';
 import '../../../../core/util/async_value.dart';
 import '../../../../core/util/money.dart';
 import '../../../auth/presentation/bloc/auth/auth_bloc.dart';
-import '../../data/models/recharge_pack.dart';
 import '../../data/models/wallet_transaction.dart';
 import '../cubit/wallet_cubit.dart';
 import 'recharge_sheet.dart';
 import 'auto_recharge_sheet.dart';
 import 'widgets/balance_card.dart';
+import 'widgets/pack_grid.dart';
 import 'widgets/transaction_tile.dart';
 import '../../../../core/l10n/api_error_l10n.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 class WalletPage extends StatefulWidget {
   const WalletPage({super.key, this.initialAmount});
 
@@ -43,9 +45,9 @@ class _WalletPageState extends State<WalletPage> {
   String get _currency =>
       context.read<AuthBloc>().state.user?.preferredCurrency ?? 'INR';
 
-  Future<void> _recharge({int? amount}) async {
+  Future<void> _recharge({int? amount, String? code}) async {
     final cubit = context.read<WalletCubit>();
-    await showRechargeSheet(context, initialAmount: amount);
+    await showRechargeSheet(context, initialAmount: amount, offerCode: code);
     await cubit.refresh();
   }
 
@@ -103,12 +105,16 @@ class _WalletPageState extends State<WalletPage> {
                         ),
                       ),
                       if (packs != null && packs.packs.isNotEmpty) ...[
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 20),
+                        if (packs.offers.isNotEmpty) ...[
+                          _SectionHeader(title: l.walletOffersTitle),
+                          const SizedBox(height: 16),
+                        ],
                         FadeSlideIn(
                           delay: const Duration(milliseconds: 110),
-                          child: _AmountChips(
+                          child: PackGrid(
                             packs: packs.packs,
-                            onPick: (a) => _recharge(amount: a),
+                            onPick: (p) => _recharge(amount: p.amount),
                           ),
                         ),
                       ],
@@ -125,9 +131,11 @@ class _WalletPageState extends State<WalletPage> {
                         ),
                       ],
                       const SizedBox(height: 14),
-                      const FadeSlideIn(
-                        delay: Duration(milliseconds: 180),
-                        child: _CouponRow(),
+                      FadeSlideIn(
+                        delay: const Duration(milliseconds: 180),
+                        child: _CouponRow(
+                          onRecharge: (code) => _recharge(code: code),
+                        ),
                       ),
                       const SizedBox(height: 12),
                       Center(
@@ -205,54 +213,6 @@ class _WalletPageState extends State<WalletPage> {
   }
 }
 
-class _AmountChips extends StatelessWidget {
-  const _AmountChips({required this.packs, required this.onPick});
-  final List<RechargePack> packs;
-  final void Function(int amount) onPick;
-
-  @override
-  Widget build(BuildContext context) {
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    return SizedBox(
-      height: 40,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        physics: const BouncingScrollPhysics(),
-        itemCount: packs.length,
-        separatorBuilder: (_, _) => const SizedBox(width: 8),
-        itemBuilder: (context, i) {
-          final p = packs[i];
-          final theme = Theme.of(context);
-          return ActionChip(
-            onPressed: () => onPick(p.amount),
-            side: BorderSide(
-              color: p.starter
-                  ? theme.colorScheme.primary
-                  : context.brand.hairline,
-            ),
-            label: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(Money.format(p.amount, p.currency, locale: locale)),
-                if (p.hasBonus) ...[
-                  const SizedBox(width: 4),
-                  Text(
-                    '+${Money.format(p.bonus, p.currency, locale: locale)}',
-                    style: const TextStyle(
-                      color: Color(0xFF2E9E4F),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
 class _OfferCard extends StatelessWidget {
   const _OfferCard({required this.title, required this.onTap});
   final String title;
@@ -292,7 +252,11 @@ class _OfferCard extends StatelessWidget {
 }
 
 class _CouponRow extends StatefulWidget {
-  const _CouponRow();
+  const _CouponRow({required this.onRecharge});
+
+  /// The code gives extra on a recharge: add money with it applied.
+  final ValueChanged<String> onRecharge;
+
   @override
   State<_CouponRow> createState() => _CouponRowState();
 }
@@ -330,6 +294,14 @@ class _CouponRowState extends State<_CouponRow> {
       _ctrl.clear();
       setState(() => _open = false);
       await cubit.refresh();
+    } on ApiException catch (e) {
+      if (e.code == 'promo.needs_recharge') {
+        _ctrl.clear();
+        if (mounted) setState(() => _open = false);
+        widget.onRecharge(code);
+      } else {
+        messenger.showSnackBar(SnackBar(content: Text(_couponError(l, e))));
+      }
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(_couponError(l, e))));
     } finally {

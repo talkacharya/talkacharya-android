@@ -424,9 +424,15 @@ class _WalletToggle extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w700),
         ),
         subtitle: Text(
-          l.storeWalletAvailable(
-            storeMoney(context, quote.walletAvailable, quote.currency),
-          ),
+          [
+            l.storeWalletAvailable(
+              storeMoney(context, quote.walletAvailable, quote.currency),
+            ),
+            if (quote.walletOfferMoney > 0)
+              l.storeWalletOfferMoney(
+                storeMoney(context, quote.walletOfferMoney, quote.currency),
+              ),
+          ].join('\n'),
         ),
       ),
     );

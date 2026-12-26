@@ -269,7 +269,7 @@ abstract class AppLocalizations {
   /// No description provided for @dashEarningsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Net earnings'**
+  /// **'Earnings'**
   String get dashEarningsTitle;
 
   /// No description provided for @dashLastDays.
@@ -283,18 +283,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{days}D'**
   String dashPeriodChip(int days);
-
-  /// No description provided for @dashGross.
-  ///
-  /// In en, this message translates to:
-  /// **'Gross {amount}'**
-  String dashGross(String amount);
-
-  /// No description provided for @dashFee.
-  ///
-  /// In en, this message translates to:
-  /// **'Platform fee {amount}'**
-  String dashFee(String amount);
 
   /// No description provided for @dashAvailable.
   ///
@@ -770,12 +758,6 @@ abstract class AppLocalizations {
   /// **'Your rate'**
   String get detailRate;
 
-  /// No description provided for @detailCustomerPaid.
-  ///
-  /// In en, this message translates to:
-  /// **'Customer paid'**
-  String get detailCustomerPaid;
-
   /// No description provided for @detailYouEarned.
   ///
   /// In en, this message translates to:
@@ -854,12 +836,6 @@ abstract class AppLocalizations {
   /// **'Lifetime'**
   String get earnLifetime;
 
-  /// No description provided for @earnCycle.
-  ///
-  /// In en, this message translates to:
-  /// **'Paid every {days} days · {fee}% platform fee'**
-  String earnCycle(int days, String fee);
-
   /// No description provided for @earnTabLedger.
   ///
   /// In en, this message translates to:
@@ -925,12 +901,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Adjustment'**
   String get earnKindAdjustment;
-
-  /// No description provided for @earnEntryFee.
-  ///
-  /// In en, this message translates to:
-  /// **'{percent}% fee on {amount}'**
-  String earnEntryFee(String percent, String amount);
 
   /// No description provided for @earnEntryClears.
   ///
@@ -1105,36 +1075,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t load this payout.'**
   String get payoutLoadError;
-
-  /// No description provided for @payoutBreakdown.
-  ///
-  /// In en, this message translates to:
-  /// **'Breakdown'**
-  String get payoutBreakdown;
-
-  /// No description provided for @payoutGross.
-  ///
-  /// In en, this message translates to:
-  /// **'Your earnings'**
-  String get payoutGross;
-
-  /// No description provided for @payoutTds.
-  ///
-  /// In en, this message translates to:
-  /// **'TDS deducted'**
-  String get payoutTds;
-
-  /// No description provided for @payoutOther.
-  ///
-  /// In en, this message translates to:
-  /// **'Other deductions'**
-  String get payoutOther;
-
-  /// No description provided for @payoutNet.
-  ///
-  /// In en, this message translates to:
-  /// **'Sent to your bank'**
-  String get payoutNet;
 
   /// No description provided for @payoutTimeline.
   ///
@@ -1583,8 +1523,8 @@ abstract class AppLocalizations {
   /// No description provided for @ratesYouEarn.
   ///
   /// In en, this message translates to:
-  /// **'You earn about {amount}/min after the {fee}% platform fee'**
-  String ratesYouEarn(String amount, String fee);
+  /// **'You earn about {amount}/min'**
+  String ratesYouEarn(String amount);
 
   /// No description provided for @hoursChannels.
   ///
@@ -3686,12 +3626,6 @@ abstract class AppLocalizations {
   /// **'Today\'s earnings'**
   String get todayTitle;
 
-  /// No description provided for @todaySub.
-  ///
-  /// In en, this message translates to:
-  /// **'After platform fee'**
-  String get todaySub;
-
   /// No description provided for @todayHide.
   ///
   /// In en, this message translates to:
@@ -3901,12 +3835,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Win back'**
   String get dashActionWinBack;
-
-  /// No description provided for @dashActionChats.
-  ///
-  /// In en, this message translates to:
-  /// **'Chat history'**
-  String get dashActionChats;
 
   /// No description provided for @dashActionRequests.
   ///
@@ -8654,54 +8582,6 @@ abstract class AppLocalizations {
   /// **'Where it came from'**
   String get earnFromTitle;
 
-  /// No description provided for @earnDeductionsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What came off'**
-  String get earnDeductionsTitle;
-
-  /// No description provided for @earnCustomersPaid.
-  ///
-  /// In en, this message translates to:
-  /// **'Customers paid'**
-  String get earnCustomersPaid;
-
-  /// No description provided for @earnPlatformFee.
-  ///
-  /// In en, this message translates to:
-  /// **'Platform fee'**
-  String get earnPlatformFee;
-
-  /// No description provided for @earnGstOnFee.
-  ///
-  /// In en, this message translates to:
-  /// **'GST on platform fee'**
-  String get earnGstOnFee;
-
-  /// No description provided for @earnGateway.
-  ///
-  /// In en, this message translates to:
-  /// **'Gateway charge'**
-  String get earnGateway;
-
-  /// No description provided for @earnYourShare.
-  ///
-  /// In en, this message translates to:
-  /// **'Your share'**
-  String get earnYourShare;
-
-  /// No description provided for @earnTds.
-  ///
-  /// In en, this message translates to:
-  /// **'TDS'**
-  String get earnTds;
-
-  /// No description provided for @earnPayoutLine.
-  ///
-  /// In en, this message translates to:
-  /// **'Payout'**
-  String get earnPayoutLine;
-
   /// No description provided for @earnClearingNote.
   ///
   /// In en, this message translates to:
@@ -9101,8 +8981,8 @@ abstract class AppLocalizations {
   /// No description provided for @lwYouGetHint.
   ///
   /// In en, this message translates to:
-  /// **'After the platform fee ({fee}%) and GST on it'**
-  String lwYouGetHint(String fee);
+  /// **'What reaches you when this sells'**
+  String get lwYouGetHint;
 
   /// No description provided for @lwPackage.
   ///

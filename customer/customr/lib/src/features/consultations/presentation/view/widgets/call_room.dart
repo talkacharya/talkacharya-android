@@ -17,7 +17,6 @@ import '../../../data/consultation_repository.dart';
 import '../../../data/models/consultation.dart';
 import '../../cubit/chat_cubit.dart';
 import 'billing_hud.dart';
-import 'quick_top_up.dart';
 import 'share_details_sheet.dart';
 
 /// Shown in the Android foreground-service notification while a call runs.
@@ -245,9 +244,9 @@ class _CallRoomState extends State<CallRoom> with WidgetsBindingObserver {
                       ),
                       onRecharge: () => showRechargeSheet(
                         context,
-                        initialAmount: QuickTopUp.amountFor(
-                          double.tryParse(c.rateSnapshot) ?? 0,
-                          10,
+                        forAstrologer: RechargeFor(
+                          name: c.astrologerName,
+                          perMinute: double.tryParse(c.rateSnapshot) ?? 0,
                         ),
                       ),
                     ),

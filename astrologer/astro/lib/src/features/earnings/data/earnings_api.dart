@@ -84,7 +84,7 @@ class EarningsApi {
   }
 
   /// `GET /astro/earnings/statement`: a payout's statement ([payoutId]), or
-  /// the one of the cycle running now. Service by service, and what came off.
+  /// the one of the cycle running now. Service by service.
   Future<EarningsStatement> statement({String? payoutId}) async {
     final res = await _ok(
       _dio.get<Map<String, dynamic>>(

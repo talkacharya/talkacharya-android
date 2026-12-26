@@ -110,7 +110,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dashResume => 'Resume';
 
   @override
-  String get dashEarningsTitle => 'Net earnings';
+  String get dashEarningsTitle => 'Earnings';
 
   @override
   String dashLastDays(int days) {
@@ -120,16 +120,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dashPeriodChip(int days) {
     return '${days}D';
-  }
-
-  @override
-  String dashGross(String amount) {
-    return 'Gross $amount';
-  }
-
-  @override
-  String dashFee(String amount) {
-    return 'Platform fee $amount';
   }
 
   @override
@@ -401,9 +391,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detailRate => 'Your rate';
 
   @override
-  String get detailCustomerPaid => 'Customer paid';
-
-  @override
   String get detailYouEarned => 'You earned';
 
   @override
@@ -455,11 +442,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get earnLifetime => 'Lifetime';
 
   @override
-  String earnCycle(int days, String fee) {
-    return 'Paid every $days days · $fee% platform fee';
-  }
-
-  @override
   String get earnTabLedger => 'Ledger';
 
   @override
@@ -491,11 +473,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get earnKindAdjustment => 'Adjustment';
-
-  @override
-  String earnEntryFee(String percent, String amount) {
-    return '$percent% fee on $amount';
-  }
 
   @override
   String earnEntryClears(String date) {
@@ -600,21 +577,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get payoutLoadError => 'Couldn\'t load this payout.';
-
-  @override
-  String get payoutBreakdown => 'Breakdown';
-
-  @override
-  String get payoutGross => 'Your earnings';
-
-  @override
-  String get payoutTds => 'TDS deducted';
-
-  @override
-  String get payoutOther => 'Other deductions';
-
-  @override
-  String get payoutNet => 'Sent to your bank';
 
   @override
   String get payoutTimeline => 'Status';
@@ -851,8 +813,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'What customers pay per minute. Changes apply to new sessions.';
 
   @override
-  String ratesYouEarn(String amount, String fee) {
-    return 'You earn about $amount/min after the $fee% platform fee';
+  String ratesYouEarn(String amount) {
+    return 'You earn about $amount/min';
   }
 
   @override
@@ -2057,9 +2019,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get todayTitle => 'Today\'s earnings';
 
   @override
-  String get todaySub => 'After platform fee';
-
-  @override
   String get todayHide => 'Hide amounts';
 
   @override
@@ -2192,9 +2151,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dashActionWinBack => 'Win back';
-
-  @override
-  String get dashActionChats => 'Chat history';
 
   @override
   String get dashActionRequests => 'Requests';
@@ -4974,30 +4930,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get earnFromTitle => 'Where it came from';
 
   @override
-  String get earnDeductionsTitle => 'What came off';
-
-  @override
-  String get earnCustomersPaid => 'Customers paid';
-
-  @override
-  String get earnPlatformFee => 'Platform fee';
-
-  @override
-  String get earnGstOnFee => 'GST on platform fee';
-
-  @override
-  String get earnGateway => 'Gateway charge';
-
-  @override
-  String get earnYourShare => 'Your share';
-
-  @override
-  String get earnTds => 'TDS';
-
-  @override
-  String get earnPayoutLine => 'Payout';
-
-  @override
   String earnClearingNote(String amount) {
     return '$amount still in the refund window — paid in a later cycle';
   }
@@ -5229,9 +5161,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String lwYouGetHint(String fee) {
-    return 'After the platform fee ($fee%) and GST on it';
-  }
+  String get lwYouGetHint => 'What reaches you when this sells';
 
   @override
   String lwPackage(int n) {

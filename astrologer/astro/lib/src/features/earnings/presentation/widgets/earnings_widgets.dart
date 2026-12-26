@@ -12,6 +12,7 @@ import '../../data/earnings_api.dart';
 import '../../data/earnings_models.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 /// Icon, label and hue for an [EarningKinds] value.
 ({IconData icon, String label, AstroHue hue}) earningKindStyle(
   BuildContext context,
@@ -115,10 +116,6 @@ String taxDocKindLabel(BuildContext context, String kind) {
 String shortDate(BuildContext context, DateTime d) =>
     DateFormat.MMMd(context.l10n.localeName).format(d.toLocal());
 
-/// A percentage without needless decimals: 20.0 → "20", 12.5 → "12.5".
-String _pct(double v) =>
-    v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
-
 /// Coloured status pill.
 class PayoutStatusChip extends StatelessWidget {
   const PayoutStatusChip({required this.status, super.key});
@@ -153,7 +150,7 @@ class PayoutStatusChip extends StatelessWidget {
   }
 }
 
-/// One ledger line: kind icon, fee note, clearing state and the net amount.
+/// One ledger line: kind icon, clearing state and what was earned.
 class EarningEntryTile extends StatelessWidget {
   const EarningEntryTile({required this.entry, this.onTap, super.key});
 
@@ -197,18 +194,6 @@ class EarningEntryTile extends StatelessWidget {
                       fontWeight: FontWeight.w700,
                     ),
                   ),
-                  if (e.commission > 0)
-                    Text(
-                      l.earnEntryFee(
-                        _pct(e.commissionPercent),
-                        Money.format(e.gross, e.currency),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: brand.inkMuted,
-                      ),
-                    ),
                 ],
               ),
             ),

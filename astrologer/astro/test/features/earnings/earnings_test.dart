@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 class _MockApi extends Mock implements EarningsApi {}
 
 Map<String, dynamic> _entry(
@@ -24,6 +25,7 @@ Map<String, dynamic> _entry(
   'commission_percentage': '20.00',
   'commission_amount': '20.00',
   'net_amount': '80.00',
+  'payable_amount': '74.40',
   'currency': 'INR',
   'available_on': availableOn,
   'consultation': 'c-$id',
@@ -63,8 +65,7 @@ void main() {
 
     test('EarningEntry parses decimals and clearing state', () {
       final e = EarningEntry.fromJson(_entry('e1', availableOn: '2026-09-20'));
-      expect(e.net, 80);
-      expect(e.commissionPercent, 20);
+      expect(e.net, 74.40, reason: 'what is paid, not before GST');
       expect(e.isPaidOut, isFalse);
       expect(e.isClearing(DateTime(2026, 9, 16)), isTrue);
       expect(e.isClearing(DateTime(2026, 9, 21)), isFalse);
@@ -102,7 +103,6 @@ void main() {
         ],
       });
       expect(p.net, 900);
-      expect(p.tds, 100);
       expect(p.entries.single.payoutId, 'p1');
       expect(p.documents.single.kind, 'tds_certificate');
       expect(p.periodEnd, DateTime(2026, 9, 7));
@@ -220,7 +220,7 @@ void main() {
       ),
     );
 
-    testWidgets('EarningEntryTile shows net, fee and payout state', (
+    testWidgets('EarningEntryTile shows the earning, never a fee', (
       tester,
     ) async {
       await pump(
@@ -230,8 +230,8 @@ void main() {
         ),
       );
       expect(find.text('Consultations'), findsOneWidget);
-      expect(find.text('+₹80'), findsOneWidget);
-      expect(find.text('20% fee on ₹100'), findsOneWidget);
+      expect(find.textContaining('+₹74'), findsOneWidget);
+      expect(find.textContaining('fee'), findsNothing);
       expect(find.text('Paid out'), findsOneWidget);
     });
 

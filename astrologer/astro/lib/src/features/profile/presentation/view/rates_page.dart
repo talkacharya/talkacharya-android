@@ -62,8 +62,8 @@ class _RatesPageState extends State<RatesPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final fee = double.tryParse(
-      getIt<OnboardingStore>().profile?.commission?.platformPercentage ?? '',
+    final share = double.tryParse(
+      getIt<OnboardingStore>().profile?.commission?.sharePercentage ?? '',
     );
     return SubPageScaffold(
       title: l.profileRates,
@@ -87,7 +87,7 @@ class _RatesPageState extends State<RatesPage> {
           ErrorView(message: l.commonLoadFailed, onRetry: _load)
         else
           for (final ch in kChannels)
-            _RateCard(channel: ch, rate: _rates[ch], feePercent: fee),
+            _RateCard(channel: ch, rate: _rates[ch], sharePercent: share),
       ],
     );
   }
@@ -152,12 +152,12 @@ class _RateCard extends StatelessWidget {
   const _RateCard({
     required this.channel,
     required this.rate,
-    required this.feePercent,
+    required this.sharePercent,
   });
 
   final String channel;
   final double? rate;
-  final double? feePercent;
+  final double? sharePercent;
 
   @override
   Widget build(BuildContext context) {
@@ -187,11 +187,8 @@ class _RateCard extends StatelessWidget {
                 Text(
                   r == null
                       ? l.ratesNotSetYet
-                      : feePercent != null
-                      ? l.ratesYouEarn(
-                          m(r * (1 - feePercent! / 100)),
-                          _trim(feePercent!),
-                        )
+                      : sharePercent != null
+                      ? l.ratesYouEarn(m(r * sharePercent! / 100))
                       : '',
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: r == null ? brand.inkMuted : brand.online,
@@ -212,7 +209,4 @@ class _RateCard extends StatelessWidget {
       ),
     );
   }
-
-  static String _trim(double v) =>
-      v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
 }

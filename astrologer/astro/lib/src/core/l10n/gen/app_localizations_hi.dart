@@ -110,7 +110,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dashResume => 'जारी रखें';
 
   @override
-  String get dashEarningsTitle => 'शुद्ध कमाई';
+  String get dashEarningsTitle => 'कमाई';
 
   @override
   String dashLastDays(int days) {
@@ -120,16 +120,6 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String dashPeriodChip(int days) {
     return '$days दिन';
-  }
-
-  @override
-  String dashGross(String amount) {
-    return 'कुल $amount';
-  }
-
-  @override
-  String dashFee(String amount) {
-    return 'प्लेटफ़ॉर्म शुल्क $amount';
   }
 
   @override
@@ -400,9 +390,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get detailRate => 'आपकी दर';
 
   @override
-  String get detailCustomerPaid => 'ग्राहक ने चुकाया';
-
-  @override
   String get detailYouEarned => 'आपकी कमाई';
 
   @override
@@ -454,11 +441,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get earnLifetime => 'अब तक कुल';
 
   @override
-  String earnCycle(int days, String fee) {
-    return 'हर $days दिन में भुगतान · $fee% प्लेटफ़ॉर्म शुल्क';
-  }
-
-  @override
   String get earnTabLedger => 'खाता';
 
   @override
@@ -490,11 +472,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get earnKindAdjustment => 'समायोजन';
-
-  @override
-  String earnEntryFee(String percent, String amount) {
-    return '$amount पर $percent% शुल्क';
-  }
 
   @override
   String earnEntryClears(String date) {
@@ -599,21 +576,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get payoutLoadError => 'यह भुगतान लोड नहीं हो सका।';
-
-  @override
-  String get payoutBreakdown => 'विवरण';
-
-  @override
-  String get payoutGross => 'आपकी कमाई';
-
-  @override
-  String get payoutTds => 'काटा गया TDS';
-
-  @override
-  String get payoutOther => 'अन्य कटौती';
-
-  @override
-  String get payoutNet => 'आपके बैंक में भेजा गया';
 
   @override
   String get payoutTimeline => 'स्थिति';
@@ -851,8 +813,8 @@ class AppLocalizationsHi extends AppLocalizations {
       'ग्राहक प्रति मिनट कितना चुकाते हैं। बदलाव नए सत्रों पर लागू होंगे।';
 
   @override
-  String ratesYouEarn(String amount, String fee) {
-    return '$fee% प्लेटफ़ॉर्म शुल्क के बाद आपकी कमाई लगभग $amount/मिनट';
+  String ratesYouEarn(String amount) {
+    return 'आपकी कमाई लगभग $amount/मिनट';
   }
 
   @override
@@ -2054,9 +2016,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get todayTitle => 'आज की कमाई';
 
   @override
-  String get todaySub => 'प्लेटफ़ॉर्म शुल्क के बाद';
-
-  @override
   String get todayHide => 'राशि छिपाएँ';
 
   @override
@@ -2189,9 +2148,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dashActionWinBack => 'ग्राहक वापसी';
-
-  @override
-  String get dashActionChats => 'चैट हिस्ट्री';
 
   @override
   String get dashActionRequests => 'अनुरोध';
@@ -4963,30 +4919,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get earnFromTitle => 'कहाँ से आया';
 
   @override
-  String get earnDeductionsTitle => 'कटौती का हिसाब';
-
-  @override
-  String get earnCustomersPaid => 'ग्राहकों ने दिया';
-
-  @override
-  String get earnPlatformFee => 'प्लेटफ़ॉर्म शुल्क';
-
-  @override
-  String get earnGstOnFee => 'प्लेटफ़ॉर्म शुल्क पर GST';
-
-  @override
-  String get earnGateway => 'गेटवे शुल्क';
-
-  @override
-  String get earnYourShare => 'आपका हिस्सा';
-
-  @override
-  String get earnTds => 'TDS';
-
-  @override
-  String get earnPayoutLine => 'पेआउट';
-
-  @override
   String earnClearingNote(String amount) {
     return '$amount अभी रिफ़ंड अवधि में — अगली साइकिल में मिलेगा';
   }
@@ -5211,9 +5143,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String lwYouGetHint(String fee) {
-    return 'प्लेटफ़ॉर्म शुल्क ($fee%) और उस पर GST के बाद';
-  }
+  String get lwYouGetHint => 'बिकने पर इतना आपको मिलेगा';
 
   @override
   String lwPackage(int n) {

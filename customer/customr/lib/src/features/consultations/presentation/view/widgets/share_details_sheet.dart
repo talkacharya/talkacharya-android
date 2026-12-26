@@ -13,6 +13,7 @@ import '../../../data/models/consultation.dart';
 import '../../cubit/chat_cubit.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 /// Share a birth profile or a Guna Milan match with the astrologer without
 /// leaving the room (so a live chat or call is never interrupted).
 Future<void> showShareDetailsSheet(BuildContext context) {

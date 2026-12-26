@@ -6,7 +6,7 @@ class ReceivedGift {
     this.giftName = '',
     this.senderName = '',
     this.quantity = 1,
-    this.grossAmount = 0,
+    this.earned = 0,
     this.currency = 'INR',
     this.context = '',
     this.message = '',
@@ -19,7 +19,9 @@ class ReceivedGift {
   final String giftName;
   final String senderName;
   final int quantity;
-  final double grossAmount;
+
+  /// What the astrologer gets for it.
+  final double earned;
   final String currency;
 
   /// `livestream` or `consultation` — where it was sent from.
@@ -34,7 +36,7 @@ class ReceivedGift {
     giftName: j['gift_name'] as String? ?? '',
     senderName: j['sender_name'] as String? ?? '',
     quantity: (j['quantity'] as num?)?.toInt() ?? 1,
-    grossAmount: double.tryParse('${j['gross_amount']}') ?? 0,
+    earned: double.tryParse('${j['earned'] ?? j['gross_amount']}') ?? 0,
     currency: j['currency'] as String? ?? 'INR',
     context: j['context'] as String? ?? '',
     message: j['message'] as String? ?? '',

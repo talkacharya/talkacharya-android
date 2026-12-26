@@ -40,9 +40,6 @@ class EarningEntry extends Equatable {
   const EarningEntry({
     required this.id,
     required this.kind,
-    required this.gross,
-    required this.commissionPercent,
-    required this.commission,
     required this.net,
     required this.currency,
     required this.availableOn,
@@ -53,9 +50,8 @@ class EarningEntry extends Equatable {
 
   final String id;
   final String kind;
-  final double gross;
-  final double commissionPercent;
-  final double commission;
+
+  /// What the astrologer gets for it.
   final double net;
   final String currency;
 
@@ -73,10 +69,7 @@ class EarningEntry extends Equatable {
   factory EarningEntry.fromJson(Map<String, dynamic> j) => EarningEntry(
     id: '${j['public_id'] ?? ''}',
     kind: j['kind'] as String? ?? EarningKinds.consultation,
-    gross: toDouble(j['gross_amount']),
-    commissionPercent: toDouble(j['commission_percentage']),
-    commission: toDouble(j['commission_amount']),
-    net: toDouble(j['net_amount']),
+    net: toDouble(j['payable_amount'] ?? j['net_amount']),
     currency: j['currency'] as String? ?? 'INR',
     availableOn: DateTime.tryParse('${j['available_on']}'),
     consultationId: j['consultation'] as String?,
@@ -102,9 +95,6 @@ class Payout extends Equatable {
   const Payout({
     required this.id,
     required this.currency,
-    required this.gross,
-    required this.tds,
-    required this.otherDeductions,
     required this.net,
     required this.periodStart,
     required this.periodEnd,
@@ -121,9 +111,6 @@ class Payout extends Equatable {
 
   final String id;
   final String currency;
-  final double gross;
-  final double tds;
-  final double otherDeductions;
   final double net;
   final DateTime? periodStart;
   final DateTime? periodEnd;
@@ -142,9 +129,6 @@ class Payout extends Equatable {
   factory Payout.fromJson(Map<String, dynamic> j) => Payout(
     id: '${j['public_id'] ?? ''}',
     currency: j['currency'] as String? ?? 'INR',
-    gross: toDouble(j['gross']),
-    tds: toDouble(j['tds_amount']),
-    otherDeductions: toDouble(j['other_deductions']),
     net: toDouble(j['net_amount']),
     periodStart: DateTime.tryParse('${j['period_start']}'),
     periodEnd: DateTime.tryParse('${j['period_end']}'),
@@ -213,13 +197,13 @@ abstract final class StatementStatuses {
   static const failed = 'failed'; // sent back; it will go again
 }
 
-/// One service's line: what customers paid for it and what of it is yours.
+/// One service's line: what the astrologer gets for it. The lines add up to the
+/// payout.
 class StatementService extends Equatable {
   const StatementService({
     required this.key,
     required this.count,
     required this.earned,
-    required this.share,
     this.channels = const {},
   });
 
@@ -228,58 +212,29 @@ class StatementService extends Equatable {
   final String key;
   final int count;
   final double earned;
-  final double share;
 
-  /// Consultations only: chat / voice / video / live_call, and what customers
-  /// paid for each.
+  /// Consultations only: chat / voice / video / live_call, and what the
+  /// astrologer gets for each.
   final Map<String, double> channels;
 
   factory StatementService.fromJson(Map<String, dynamic> j) => StatementService(
     key: '${j['key'] ?? ''}',
     count: (j['count'] as num?)?.toInt() ?? 0,
-    earned: toDouble(j['earned']),
-    share: toDouble(j['share']),
+    earned: toDouble(j['take_home'] ?? j['share']),
     channels: {
-      for (final e in ((j['channels'] as Map?) ?? const {}).entries)
+      for (final e in ((j['channels_take_home'] as Map?) ?? const {}).entries)
         '${e.key}': toDouble(e.value),
     },
   );
 
   @override
-  List<Object?> get props => [key, count, earned, share, channels];
+  List<Object?> get props => [key, count, earned, channels];
 }
 
-/// What came off, down to the payout. A percentage is null when the earnings
-/// in it were made at different rates.
+/// The payout, and what of the cycle running now is not in it yet.
 class StatementTotals extends Equatable {
-  const StatementTotals({
-    this.earned = 0,
-    this.platformFee = 0,
-    this.platformFeePercent,
-    this.gst = 0,
-    this.gstPercent,
-    this.gateway = 0,
-    this.gatewayPercent,
-    this.share = 0,
-    this.tds = 0,
-    this.tdsPercent,
-    this.tdsSection = '',
-    this.payout = 0,
-    this.clearing = 0,
-    this.onHold = 0,
-  });
+  const StatementTotals({this.payout = 0, this.clearing = 0, this.onHold = 0});
 
-  final double earned;
-  final double platformFee;
-  final String? platformFeePercent;
-  final double gst;
-  final String? gstPercent;
-  final double gateway;
-  final String? gatewayPercent;
-  final double share;
-  final double tds;
-  final String? tdsPercent;
-  final String tdsSection;
   final double payout;
 
   /// The cycle running now: still in the refund window, and on hold.
@@ -287,34 +242,13 @@ class StatementTotals extends Equatable {
   final double onHold;
 
   factory StatementTotals.fromJson(Map<String, dynamic>? j) => StatementTotals(
-    earned: toDouble(j?['earned']),
-    platformFee: toDouble(j?['platform_fee']),
-    platformFeePercent: j?['platform_fee_percent'] as String?,
-    gst: toDouble(j?['gst']),
-    gstPercent: j?['gst_percent'] as String?,
-    gateway: toDouble(j?['gateway']),
-    gatewayPercent: j?['gateway_percent'] as String?,
-    share: toDouble(j?['share']),
-    tds: toDouble(j?['tds']),
-    tdsPercent: j?['tds_percent'] as String?,
-    tdsSection: '${j?['tds_section'] ?? ''}',
     payout: toDouble(j?['payout']),
     clearing: toDouble(j?['clearing']),
     onHold: toDouble(j?['on_hold']),
   );
 
   @override
-  List<Object?> get props => [
-    earned,
-    platformFee,
-    gst,
-    gateway,
-    share,
-    tds,
-    payout,
-    clearing,
-    onHold,
-  ];
+  List<Object?> get props => [payout, clearing, onHold];
 }
 
 /// A payout's statement, or the one of the cycle running now ([payoutId] null).
@@ -374,7 +308,7 @@ class EarningsStatement extends Equatable {
   List<Object?> get props => [payoutId, status, totals, services, paysOn];
 }
 
-/// One earning behind a statement, with its own breakdown.
+/// One earning behind a statement.
 class StatementItem extends Equatable {
   const StatementItem({
     required this.id,
@@ -385,14 +319,6 @@ class StatementItem extends Equatable {
     this.consultationId,
     this.minutes,
     this.earned = 0,
-    this.platformFee = 0,
-    this.platformFeePercent = '',
-    this.gst = 0,
-    this.gstPercent = '',
-    this.gateway = 0,
-    this.gatewayPercent = '',
-    this.share = 0,
-    this.tdsPercent,
     this.availableOn,
   });
 
@@ -403,15 +329,9 @@ class StatementItem extends Equatable {
   final DateTime? at;
   final String? consultationId;
   final int? minutes;
+
+  /// What the astrologer gets for it.
   final double earned;
-  final double platformFee;
-  final String platformFeePercent;
-  final double gst;
-  final String gstPercent;
-  final double gateway;
-  final String gatewayPercent;
-  final double share;
-  final String? tdsPercent;
   final DateTime? availableOn;
 
   factory StatementItem.fromJson(Map<String, dynamic> j) => StatementItem(
@@ -422,18 +342,10 @@ class StatementItem extends Equatable {
     at: DateTime.tryParse('${j['at']}'),
     consultationId: j['consultation'] as String?,
     minutes: (j['minutes'] as num?)?.toInt(),
-    earned: toDouble(j['earned']),
-    platformFee: toDouble(j['platform_fee']),
-    platformFeePercent: '${j['platform_fee_percent'] ?? ''}',
-    gst: toDouble(j['gst']),
-    gstPercent: '${j['gst_percent'] ?? ''}',
-    gateway: toDouble(j['gateway']),
-    gatewayPercent: '${j['gateway_percent'] ?? ''}',
-    share: toDouble(j['share']),
-    tdsPercent: j['tds_percent'] as String?,
+    earned: toDouble(j['take_home'] ?? j['share']),
     availableOn: DateTime.tryParse('${j['available_on']}'),
   );
 
   @override
-  List<Object?> get props => [id, status, share];
+  List<Object?> get props => [id, status, earned];
 }

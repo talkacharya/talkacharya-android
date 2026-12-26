@@ -9,6 +9,7 @@ import '../cubit/transactions_cubit.dart';
 import 'widgets/transaction_tile.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 class TransactionsPage extends StatelessWidget {
   const TransactionsPage({super.key});
 

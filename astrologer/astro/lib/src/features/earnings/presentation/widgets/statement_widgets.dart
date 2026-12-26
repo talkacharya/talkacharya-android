@@ -13,9 +13,8 @@ import 'earnings_widgets.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
 
-/// The earnings statement, astrologer side: where the money came from, service by
-/// service, and what came off it down to the payout — the figures the server
-/// stamped on each earning the day it was made.
+/// The earnings statement, astrologer side: what they get, service by service.
+/// Fees, GST and TDS are taken care of on the server and never listed here.
 
 /// Label, colour and icon for a [StatementStatuses] value.
 ({String label, Color color, IconData icon}) statementStatusStyle(
@@ -151,17 +150,6 @@ String _channelName(BuildContext context, String channel) =>
     ? context.l10n.earnLiveCall
     : channelStyle(context, channel).label;
 
-/// "Platform fee (30%)" — the rate when every earning had the same one.
-String _withRate(String label, String? percent) =>
-    percent == null || percent.isEmpty || percent == '0'
-    ? label
-    : '$label ($percent%)';
-
-/// What a service row shows: what customers paid, or — for fines and refunds,
-/// where nobody paid anything — what came off the astrologer's share.
-double _shown(StatementService svc) =>
-    svc.key == 'fine' || svc.key == 'refund' ? svc.share : svc.earned;
-
 /// Where the money came from: one row per service, tap for its items.
 class StatementServicesCard extends StatelessWidget {
   const StatementServicesCard({required this.statement, super.key});
@@ -236,10 +224,10 @@ class StatementServicesCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   // fines and refunds: what they took off, as a minus
                   Text(
-                    Money.format(_shown(svc), s.currency),
+                    Money.format(svc.earned, s.currency),
                     style: TextStyle(
                       fontWeight: FontWeight.w800,
-                      color: _shown(svc) < 0 ? brand.live : null,
+                      color: svc.earned < 0 ? brand.live : null,
                     ),
                   ),
                   Icon(Icons.chevron_right_rounded, color: brand.inkMuted),
@@ -252,9 +240,10 @@ class StatementServicesCard extends StatelessWidget {
   }
 }
 
-/// What came off, down to the payout.
-class StatementDeductionsCard extends StatelessWidget {
-  const StatementDeductionsCard({required this.statement, super.key});
+/// What was earned in this cycle but is not in its payout yet. Nothing when all
+/// of it is.
+class StatementNotes extends StatelessWidget {
+  const StatementNotes({required this.statement, super.key});
 
   final EarningsStatement statement;
 
@@ -262,88 +251,26 @@ class StatementDeductionsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final brand = context.brand;
-    final theme = Theme.of(context);
+    final small = Theme.of(context).textTheme.bodySmall;
     final t = statement.totals;
-    String m(double v) => Money.format(v, statement.currency);
-
-    Widget row(
-      String label,
-      String value, {
-      bool bold = false,
-      bool minus = false,
-      Color? color,
-    }) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 5),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: bold ? null : brand.inkMuted,
-                fontWeight: bold ? FontWeight.w800 : null,
-              ),
-            ),
-          ),
-          Text(
-            minus ? '−$value' : value,
-            style:
-                (bold
-                        ? theme.textTheme.titleMedium
-                        : theme.textTheme.bodyMedium)
-                    ?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      color: color ?? (minus ? brand.live : null),
-                    ),
-          ),
-        ],
-      ),
-    );
-
-    final tdsLabel = [
-      l.earnTds,
-      if (t.tdsSection.isNotEmpty) t.tdsSection,
-    ].join(' ');
+    if (!statement.isCurrent) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        row(l.earnCustomersPaid, m(t.earned)),
-        if (t.platformFee != 0)
-          row(
-            _withRate(l.earnPlatformFee, t.platformFeePercent),
-            m(t.platformFee),
-            minus: true,
-          ),
-        if (t.gst != 0)
-          row(_withRate(l.earnGstOnFee, t.gstPercent), m(t.gst), minus: true),
-        if (t.gateway != 0)
-          row(
-            _withRate(l.earnGateway, t.gatewayPercent),
-            m(t.gateway),
-            minus: true,
-          ),
-        Divider(height: 14, color: brand.hairline),
-        row(l.earnYourShare, m(t.share), bold: true),
-        if (t.tds != 0)
-          row(_withRate(tdsLabel, t.tdsPercent), m(t.tds), minus: true),
-        Divider(height: 14, color: brand.hairline),
-        row(l.earnPayoutLine, m(t.payout), bold: true, color: brand.online),
-        if (statement.isCurrent && t.clearing > 0)
+        if (t.clearing > 0)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.symmetric(vertical: 4),
             child: Text(
-              l.earnClearingNote(m(t.clearing)),
-              style: theme.textTheme.bodySmall?.copyWith(color: brand.inkMuted),
+              l.earnClearingNote(Money.format(t.clearing, statement.currency)),
+              style: small?.copyWith(color: brand.inkMuted),
             ),
           ),
-        if (statement.isCurrent && t.onHold > 0)
+        if (t.onHold > 0)
           Padding(
-            padding: const EdgeInsets.only(top: 4),
+            padding: const EdgeInsets.symmetric(vertical: 4),
             child: Text(
-              l.earnOnHoldNote(m(t.onHold)),
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: AstroPalette.money.end,
-              ),
+              l.earnOnHoldNote(Money.format(t.onHold, statement.currency)),
+              style: small?.copyWith(color: AstroPalette.money.end),
             ),
           ),
       ],
@@ -351,8 +278,7 @@ class StatementDeductionsCard extends StatelessWidget {
   }
 }
 
-/// Every earning behind a statement for one service, each with its own
-/// breakdown and status.
+/// Every earning behind a statement for one service, each with its status.
 class StatementItemsPage extends StatefulWidget {
   const StatementItemsPage({
     required this.service,
@@ -432,29 +358,6 @@ class _ItemCard extends StatelessWidget {
     final brand = context.brand;
     final theme = Theme.of(context);
     final r = item;
-    String m(double v) => Money.format(v, currency);
-
-    Widget line(String label, double value, {bool minus = false}) => Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(color: brand.inkMuted),
-            ),
-          ),
-          Text(
-            minus ? '−${m(value)}' : m(value),
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: minus ? brand.live : null,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-
     final when = r.at == null ? '' : shortDate(context, r.at!);
     final sub = [
       when,
@@ -498,39 +401,19 @@ class _ItemCard extends StatelessWidget {
                     ),
                   ),
                 ),
-              line(l.earnCustomersPaid, r.earned),
-              if (r.platformFee != 0)
-                line(
-                  _withRate(l.earnPlatformFee, r.platformFeePercent),
-                  r.platformFee,
-                  minus: true,
-                ),
-              if (r.gst != 0)
-                line(
-                  _withRate(l.earnGstOnFee, r.gstPercent),
-                  r.gst,
-                  minus: true,
-                ),
-              if (r.gateway != 0)
-                line(
-                  _withRate(l.earnGateway, r.gatewayPercent),
-                  r.gateway,
-                  minus: true,
-                ),
-              Divider(height: 12, color: brand.hairline),
               Row(
                 children: [
                   Expanded(
                     child: Text(
-                      l.earnYourShare,
+                      l.detailYouEarned,
                       style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                   ),
                   Text(
-                    m(r.share),
+                    Money.format(r.earned, currency),
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
-                      color: r.share < 0 ? brand.live : brand.online,
+                      color: r.earned < 0 ? brand.live : brand.online,
                     ),
                   ),
                 ],

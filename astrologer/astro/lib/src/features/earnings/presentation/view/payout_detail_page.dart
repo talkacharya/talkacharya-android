@@ -26,7 +26,7 @@ class PayoutDetailPage extends StatefulWidget {
 class _PayoutDetailPageState extends State<PayoutDetailPage> {
   late Future<(Payout, EarningsStatement?)> _future = _fetch();
 
-  /// The payout, and its statement (service by service, what came off). The
+  /// The payout, and its statement (service by service). The
   /// statement is best-effort: the payout page still opens without it.
   Future<(Payout, EarningsStatement?)> _fetch() async {
     final api = getIt<EarningsApi>();
@@ -100,19 +100,10 @@ class _PayoutView extends StatelessWidget {
         title: l.payoutTimeline,
         child: _Timeline(payout: p),
       ),
-      if (st != null) ...[
+      if (st != null)
         _Section(
           title: l.earnFromTitle,
           child: StatementServicesCard(statement: st),
-        ),
-        _Section(
-          title: l.earnDeductionsTitle,
-          child: StatementDeductionsCard(statement: st),
-        ),
-      ] else
-        _Section(
-          title: l.payoutBreakdown,
-          child: _Breakdown(payout: p),
         ),
       if (p.utr.isNotEmpty) _UtrCard(utr: p.utr),
       if (p.documents.isNotEmpty)
@@ -465,58 +456,6 @@ class _StepRow extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _Breakdown extends StatelessWidget {
-  const _Breakdown({required this.payout});
-
-  final Payout payout;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = payout;
-    final l = context.l10n;
-    final brand = context.brand;
-    final theme = Theme.of(context);
-    String m(double v) => Money.format(v, p.currency);
-
-    Widget row(String label, String value, {bool bold = false, Color? color}) =>
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 5),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: bold ? null : brand.inkMuted,
-                    fontWeight: bold ? FontWeight.w800 : null,
-                  ),
-                ),
-              ),
-              Text(
-                value,
-                style:
-                    (bold
-                            ? theme.textTheme.titleMedium
-                            : theme.textTheme.bodyMedium)
-                        ?.copyWith(fontWeight: FontWeight.w800, color: color),
-              ),
-            ],
-          ),
-        );
-
-    return Column(
-      children: [
-        row(l.payoutGross, m(p.gross)),
-        if (p.tds > 0) row(l.payoutTds, '−${m(p.tds)}', color: brand.live),
-        if (p.otherDeductions > 0)
-          row(l.payoutOther, '−${m(p.otherDeductions)}', color: brand.live),
-        Divider(height: 18, color: brand.hairline),
-        row(l.payoutNet, m(p.net), bold: true, color: brand.online),
-      ],
     );
   }
 }

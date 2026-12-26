@@ -36,13 +36,9 @@ class HomeApi {
       query: {'currency': ?currency},
     );
     final packs = (json['packs'] as List<dynamic>? ?? const []);
-    return packs.indexed.map((e) {
-      final i = e.$1;
-      final badge = i == packs.length - 1
-          ? 'Best value'
-          : (i == packs.length ~/ 2 ? 'Popular' : null);
-      return RechargePack.fromJson(e.$2 as Map<String, dynamic>, badge: badge);
-    }).toList();
+    return packs
+        .map((e) => RechargePack.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   Future<Horoscope> horoscope(ZodiacSign sign, {String? language}) async {

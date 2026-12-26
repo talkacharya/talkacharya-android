@@ -341,8 +341,8 @@ class _GroupCard extends StatelessWidget {
   }
 }
 
-/// The cycle running now: where the money came from, service by service, and
-/// what comes off it down to the payout. Each service opens its items.
+/// The cycle running now: where the money came from, service by service.
+/// Each service opens its items.
 class _CycleTab extends StatelessWidget {
   const _CycleTab();
 
@@ -395,10 +395,15 @@ class _CycleTab extends StatelessWidget {
           : [
               _PayoutSummary(statement: st, summary: summary.value),
               EarningsTrendCard(currency: st.currency),
-              card(l.earnFromTitle, StatementServicesCard(statement: st)),
               card(
-                l.earnDeductionsTitle,
-                StatementDeductionsCard(statement: st),
+                l.earnFromTitle,
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    StatementServicesCard(statement: st),
+                    StatementNotes(statement: st),
+                  ],
+                ),
               ),
             ],
     );
@@ -547,7 +552,7 @@ class _GiftCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  Money.format(gift.grossAmount, gift.currency),
+                  Money.format(gift.earned, gift.currency),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w800,
                     // A refunded gift still happened, but it is not money.

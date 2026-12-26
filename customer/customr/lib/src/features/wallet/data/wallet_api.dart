@@ -38,10 +38,14 @@ class WalletApi {
         .toList();
   }
 
-  Future<WalletPacks> packs({String? currency}) async {
+  /// [perMinute] asks for packs sized to an astrologer's rate.
+  Future<WalletPacks> packs({String? currency, double? perMinute}) async {
     final json = await _getMap(
       ApiPaths.walletPacks,
-      query: {'currency': ?currency},
+      query: {
+        'currency': ?currency,
+        'per_minute': ?perMinute?.toStringAsFixed(2),
+      },
     );
     return WalletPacks.fromJson(json);
   }
@@ -66,12 +70,34 @@ class WalletApi {
   Future<RechargeOrder> createRecharge({
     required num amount,
     String? currency,
+    String? offerCode,
   }) async {
     final json = await _postMap(
       ApiPaths.walletRecharge,
-      body: {'amount': amount.toString(), 'currency': ?currency},
+      body: {
+        'amount': amount.toString(),
+        'currency': ?currency,
+        'offer_code': ?offerCode,
+      },
     );
     return RechargeOrder.fromJson(json);
+  }
+
+  /// [offerCode]: null for the best running offer, '' for none, or a code.
+  Future<RechargeQuote> quoteRecharge({
+    required num amount,
+    String? currency,
+    String? offerCode,
+  }) async {
+    final json = await _postMap(
+      ApiPaths.rechargeQuote,
+      body: {
+        'amount': amount.toString(),
+        'currency': ?currency,
+        'offer_code': ?offerCode,
+      },
+    );
+    return RechargeQuote.fromJson(json);
   }
 
   Future<AutoRecharge> autoRecharge() async =>
@@ -169,15 +195,10 @@ class WalletApi {
   Future<PromoResult> redeemPromo({
     required String code,
     String? currency,
-    num? rechargeAmount,
   }) async {
     final json = await _postMap(
       ApiPaths.promoRedeem,
-      body: {
-        'code': code,
-        'currency': ?currency,
-        'recharge_amount': ?rechargeAmount?.toString(),
-      },
+      body: {'code': code, 'currency': ?currency},
     );
     return PromoResult(
       grantedAmount: double.tryParse('${json['granted_amount'] ?? 0}') ?? 0,

@@ -13945,6 +13945,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Press back again to exit'**
   String get pressBackAgainToExit;
+
+  /// No description provided for @rechargeRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get rechargeRecommended;
+
+  /// No description provided for @rechargePopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get rechargePopular;
+
+  /// No description provided for @rechargePopularTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Most added'**
+  String get rechargePopularTitle;
+
+  /// No description provided for @rechargeMoreAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'More amounts'**
+  String get rechargeMoreAmounts;
+
+  /// No description provided for @rechargeExtraPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% extra'**
+  String rechargeExtraPercent(Object percent);
+
+  /// No description provided for @rechargeExtraAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'+{amount} extra'**
+  String rechargeExtraAmount(Object amount);
+
+  /// No description provided for @rechargeYouGet.
+  ///
+  /// In en, this message translates to:
+  /// **'You get {amount}'**
+  String rechargeYouGet(Object amount);
+
+  /// No description provided for @rechargeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {minutes} min'**
+  String rechargeMinutes(Object minutes);
+
+  /// No description provided for @rechargeForAstrologer.
+  ///
+  /// In en, this message translates to:
+  /// **'Talking to {name} · {rate}/min'**
+  String rechargeForAstrologer(Object name, Object rate);
+
+  /// No description provided for @rechargeOtherAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type an amount'**
+  String get rechargeOtherAmount;
+
+  /// No description provided for @rechargeOfferApplied.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} extra added'**
+  String rechargeOfferApplied(Object amount);
+
+  /// No description provided for @rechargeOfferCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer {code} applied'**
+  String rechargeOfferCode(Object code);
+
+  /// No description provided for @rechargeOfferRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove offer'**
+  String get rechargeOfferRemove;
+
+  /// No description provided for @rechargeOfferPutBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the best offer'**
+  String get rechargeOfferPutBack;
+
+  /// No description provided for @rechargeSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment summary'**
+  String get rechargeSummary;
+
+  /// No description provided for @rechargeYouPay.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay'**
+  String get rechargeYouPay;
+
+  /// No description provided for @rechargeExtraLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra from us'**
+  String get rechargeExtraLine;
+
+  /// No description provided for @rechargeInWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to your wallet'**
+  String get rechargeInWallet;
+
+  /// No description provided for @rechargeExtraTerms.
+  ///
+  /// In en, this message translates to:
+  /// **'The extra is for consultations, gifts and predictions. It can\'t be used in the store, withdrawn or refunded.'**
+  String get rechargeExtraTerms;
+
+  /// No description provided for @rechargeSuccessExtra.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} extra included'**
+  String rechargeSuccessExtra(Object amount);
+
+  /// No description provided for @walletOffersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add money, get extra'**
+  String get walletOffersTitle;
+
+  /// No description provided for @rechargeGstLine.
+  ///
+  /// In en, this message translates to:
+  /// **'GST ({percent}%)'**
+  String rechargeGstLine(String percent);
+
+  /// No description provided for @walletAutoRechargeGst.
+  ///
+  /// In en, this message translates to:
+  /// **'With GST, your bank is charged {amount} each time.'**
+  String walletAutoRechargeGst(String amount);
+
+  /// No description provided for @roomTopUpGst.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {percent}% GST when you pay'**
+  String roomTopUpGst(String percent);
+
+  /// No description provided for @storeWalletOfferMoney.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} offer money is for consultations, not the store'**
+  String storeWalletOfferMoney(String amount);
 }
 
 class _AppLocalizationsDelegate

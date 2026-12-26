@@ -15,7 +15,7 @@ import 'package:talkacharya_ui/talkacharya_ui.dart';
 const kTrendPeriods = [7, 30, 90];
 
 /// Net earnings over the last 7 / 30 / 90 days with a daily line, and the
-/// gross / platform-fee split under the figure.
+/// figure is what reaches the astrologer.
 class EarningsTrendCard extends StatefulWidget {
   const EarningsTrendCard({required this.currency, this.api, super.key});
 
@@ -102,12 +102,6 @@ class _EarningsTrendCardState extends State<EarningsTrendCard> {
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w900,
               ),
-            ),
-            Text(
-              '${l.dashGross(privacy.mask(Money.format(s.gross, cur)))}'
-              '  ·  '
-              '${l.dashFee(privacy.mask(Money.format(s.commission, cur)))}',
-              style: theme.textTheme.bodySmall?.copyWith(color: brand.inkMuted),
             ),
             const SizedBox(height: 10),
             SizedBox(

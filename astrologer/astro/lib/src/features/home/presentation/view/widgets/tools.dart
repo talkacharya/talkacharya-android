@@ -5,7 +5,6 @@ import 'package:talkacharya_ui/talkacharya_ui.dart';
 
 import '../../../../../core/l10n/l10n.dart';
 import '../../../../../core/router/routes.dart';
-import '../../../../chats/presentation/cubit/chats_cubit.dart';
 import '../../../../notifications/presentation/bloc/notifications_cubit.dart';
 import '../../../../requests/presentation/cubit/requests_cubit.dart';
 import '../../../../waitlist/presentation/cubit/waitlist_cubit.dart';
@@ -48,7 +47,6 @@ List<ToolGroup> buildToolGroups(BuildContext context) {
   final l = context.l10n;
   final waiting = context.select((WaitlistCubit c) => c.state.count);
   final requests = context.select((RequestsCubit c) => c.state.incoming.length);
-  final unread = context.select((ChatsCubit c) => c.state.totalUnread);
   final alerts = context.select((NotificationsCubit c) => c.state.unreadCount);
   final counts = context.watch<ToolCountsCubit>().state;
 
@@ -80,13 +78,6 @@ List<ToolGroup> buildToolGroups(BuildContext context) {
         l.dashActionCalls,
         () => context.push(Routes.callHistory),
         badge: counts.missedCalls,
-      ),
-      ToolAction(
-        AstroPalette.career,
-        Icons.forum_rounded,
-        l.dashActionChats,
-        () => context.go(Routes.chats),
-        badge: unread,
       ),
       ToolAction(
         AstroPalette.air,

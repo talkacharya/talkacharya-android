@@ -60,7 +60,13 @@ class _PackCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final brand = context.brand;
-    final popular = pack.badge != null && pack.badge!.isNotEmpty;
+    final l = context.l10n;
+    final badge = switch (pack.badge) {
+      RechargePack.recommendedBadge => l.rechargeRecommended,
+      RechargePack.popularBadge => l.rechargePopular,
+      _ => null,
+    };
+    final popular = pack.badge == RechargePack.recommendedBadge;
     const hue = AstroPalette.money;
     final fg = popular ? Colors.white : brand.ink;
 
@@ -112,7 +118,7 @@ class _PackCard extends StatelessWidget {
                       ),
                       if (pack.hasBonus)
                         Text(
-                          '+₹${pack.bonus} bonus',
+                          l.rechargeExtraAmount('₹${pack.bonus}'),
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: popular ? Colors.white : brand.online,
                             fontWeight: FontWeight.w800,
@@ -125,7 +131,7 @@ class _PackCard extends StatelessWidget {
             ),
           ),
         ),
-        if (popular)
+        if (badge != null)
           Positioned(
             top: -9,
             left: 0,
@@ -142,7 +148,7 @@ class _PackCard extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  pack.badge!.toUpperCase(),
+                  badge.toUpperCase(),
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 9,

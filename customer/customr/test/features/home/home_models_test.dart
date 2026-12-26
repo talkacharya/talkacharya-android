@@ -123,15 +123,14 @@ void main() {
   });
 
   group('RechargePack.suggestionsFor', () {
-    test('builds a bonus ladder from the minimum', () {
+    test('plain amounts from the minimum, promising no extra', () {
       final packs = RechargePack.suggestionsFor(
         minRecharge: 100,
         currency: 'INR',
       );
       expect(packs.first.amount, 100);
-      expect(packs.first.hasBonus, isFalse);
-      expect(packs.last.hasBonus, isTrue);
-      expect(packs.last.total, greaterThan(packs.last.amount));
+      expect(packs.last.amount, greaterThan(packs.first.amount));
+      expect(packs.any((p) => p.hasBonus), isFalse);
     });
   });
 

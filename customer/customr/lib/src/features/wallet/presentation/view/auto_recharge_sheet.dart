@@ -6,12 +6,14 @@ import '../../../../core/payments/razorpay_service.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/l10n/l10n.dart';
 import '../../../../core/network/friendly_error.dart';
+import '../../../../core/util/money.dart';
 import '../../../auth/presentation/bloc/auth/auth_bloc.dart';
 import '../../data/models/auto_recharge.dart';
 import '../../data/wallet_repository.dart';
 import '../cubit/wallet_cubit.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 /// Turn on automatic top-ups, or turn them off.
 ///
 /// This asks someone to let us take money while they are not looking, so the
@@ -45,11 +47,20 @@ class _AutoRechargeSheetState extends State<_AutoRechargeSheet> {
   bool _busy = false;
   String? _error;
 
-  int _amount = 500;
-  int _threshold = 150;
+  final _amounts = Masters.numbers('auto_recharge_amount', const [
+    200,
+    500,
+    1000,
+    2000,
+  ]);
+  final _thresholds = Masters.numbers('auto_recharge_threshold', const [
+    100,
+    150,
+    300,
+  ]);
 
-  static const _amounts = [200, 500, 1000, 2000];
-  static const _thresholds = [100, 150, 300];
+  late int _amount = _amounts.contains(500) ? 500 : _amounts.first;
+  late int _threshold = _thresholds.contains(150) ? 150 : _thresholds.first;
 
   @override
   void initState() {
@@ -196,6 +207,10 @@ class _AutoRechargeSheetState extends State<_AutoRechargeSheet> {
             )
           else if (armed) ...[
             _OnCard(row: _current!),
+            if ((_current!.debitAmount ?? 0) > _current!.amount) ...[
+              const SizedBox(height: 8),
+              _GstLine(debit: _current!.debitAmount!),
+            ],
             const SizedBox(height: 16),
             OutlinedButton(
               onPressed: _busy ? null : _turnOff,
@@ -228,6 +243,10 @@ class _AutoRechargeSheetState extends State<_AutoRechargeSheet> {
                 '₹${_amount * 4}',
               ),
             ),
+            if (_repo.gstOn(_amount) > 0) ...[
+              const SizedBox(height: 8),
+              _GstLine(debit: _amount + _repo.gstOn(_amount)),
+            ],
             const SizedBox(height: 16),
             FilledButton(
               onPressed: _busy ? null : _turnOn,
@@ -254,6 +273,20 @@ class _AutoRechargeSheetState extends State<_AutoRechargeSheet> {
       ),
     );
   }
+}
+
+/// What the bank is really charged each time, GST included.
+class _GstLine extends StatelessWidget {
+  const _GstLine({required this.debit});
+  final double debit;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    context.l10n.walletAutoRechargeGst(Money.format(debit, 'INR')),
+    style: Theme.of(
+      context,
+    ).textTheme.bodySmall?.copyWith(color: context.brand.inkMuted),
+  );
 }
 
 class _OnCard extends StatelessWidget {

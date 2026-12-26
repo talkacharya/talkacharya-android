@@ -51,16 +51,18 @@ class AstroSkill {
 class AstroCommission {
   const AstroCommission({
     required this.name,
-    required this.platformPercentage,
+    required this.sharePercentage,
     required this.payoutCycleDays,
   });
   final String name;
-  final String platformPercentage;
+
+  /// What reaches the astrologer out of 100 the customer pays.
+  final String sharePercentage;
   final int payoutCycleDays;
 
   factory AstroCommission.fromJson(Map<String, dynamic> j) => AstroCommission(
     name: j['name'] as String? ?? '',
-    platformPercentage: '${j['platform_percentage'] ?? ''}',
+    sharePercentage: '${j['share_percentage'] ?? ''}',
     payoutCycleDays: (j['payout_cycle_days'] as num?)?.toInt() ?? 7,
   );
 }

@@ -8149,4 +8149,104 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pressBackAgainToExit => 'ऐप बंद करने के लिए फिर से back दबाएँ';
+
+  @override
+  String get rechargeRecommended => 'सुझाया गया';
+
+  @override
+  String get rechargePopular => 'लोकप्रिय';
+
+  @override
+  String get rechargePopularTitle => 'सबसे ज़्यादा जोड़े गए';
+
+  @override
+  String get rechargeMoreAmounts => 'और राशियाँ';
+
+  @override
+  String rechargeExtraPercent(Object percent) {
+    return '$percent% अतिरिक्त';
+  }
+
+  @override
+  String rechargeExtraAmount(Object amount) {
+    return '+$amount अतिरिक्त';
+  }
+
+  @override
+  String rechargeYouGet(Object amount) {
+    return '$amount मिलेंगे';
+  }
+
+  @override
+  String rechargeMinutes(Object minutes) {
+    return '≈ $minutes मिनट';
+  }
+
+  @override
+  String rechargeForAstrologer(Object name, Object rate) {
+    return '$name से बात · $rate/मिनट';
+  }
+
+  @override
+  String get rechargeOtherAmount => 'या राशि लिखें';
+
+  @override
+  String rechargeOfferApplied(Object amount) {
+    return '$amount अतिरिक्त जुड़ेंगे';
+  }
+
+  @override
+  String rechargeOfferCode(Object code) {
+    return 'ऑफ़र $code लागू है';
+  }
+
+  @override
+  String get rechargeOfferRemove => 'ऑफ़र हटाएँ';
+
+  @override
+  String get rechargeOfferPutBack => 'सबसे अच्छा ऑफ़र लगाएँ';
+
+  @override
+  String get rechargeSummary => 'भुगतान का सार';
+
+  @override
+  String get rechargeYouPay => 'आप चुकाएँगे';
+
+  @override
+  String get rechargeExtraLine => 'हमारी ओर से अतिरिक्त';
+
+  @override
+  String get rechargeInWallet => 'वॉलेट में जुड़ेंगे';
+
+  @override
+  String get rechargeExtraTerms =>
+      'अतिरिक्त राशि परामर्श, उपहार और भविष्यवाणी के लिए है। इसे स्टोर में इस्तेमाल, निकाला या वापस नहीं किया जा सकता।';
+
+  @override
+  String rechargeSuccessExtra(Object amount) {
+    return 'इसमें $amount अतिरिक्त शामिल हैं';
+  }
+
+  @override
+  String get walletOffersTitle => 'पैसे जोड़ें, अतिरिक्त पाएँ';
+
+  @override
+  String rechargeGstLine(String percent) {
+    return 'GST ($percent%)';
+  }
+
+  @override
+  String walletAutoRechargeGst(String amount) {
+    return 'GST मिलाकर हर बार आपके बैंक से $amount कटेंगे।';
+  }
+
+  @override
+  String roomTopUpGst(String percent) {
+    return 'भुगतान पर + $percent% GST';
+  }
+
+  @override
+  String storeWalletOfferMoney(String amount) {
+    return '$amount ऑफ़र की राशि परामर्श के लिए है, स्टोर में नहीं चलेगी';
+  }
 }

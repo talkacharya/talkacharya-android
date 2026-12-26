@@ -207,9 +207,9 @@ class _ThreadSessionCardState extends State<ThreadSessionCard> {
             awaitingPaymentUntil: widget.awaitingPaymentUntil,
             onRecharge: () => showRechargeSheet(
               context,
-              initialAmount: QuickTopUp.amountFor(
-                double.tryParse(c.rateSnapshot) ?? 0,
-                10,
+              forAstrologer: RechargeFor(
+                name: c.astrologerName,
+                perMinute: double.tryParse(c.rateSnapshot) ?? 0,
               ),
             ),
           ),
@@ -524,7 +524,7 @@ class _ThreadSessionCardState extends State<ThreadSessionCard> {
     );
     await showRechargeSheet(
       context,
-      initialAmount: QuickTopUp.amountFor(perMinute, 10),
+      forAstrologer: RechargeFor(name: c.astrologerName, perMinute: perMinute),
     );
     if (!mounted) return;
 

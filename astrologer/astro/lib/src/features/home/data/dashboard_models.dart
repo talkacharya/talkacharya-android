@@ -25,9 +25,7 @@ class TrendPoint extends Equatable {
 class DashboardStats extends Equatable {
   const DashboardStats({
     required this.windowDays,
-    required this.gross,
     required this.net,
-    required this.commission,
     required this.requested,
     required this.completed,
     required this.acceptanceRate,
@@ -39,9 +37,7 @@ class DashboardStats extends Equatable {
   });
 
   final int windowDays;
-  final double gross;
   final double net;
-  final double commission;
   final int requested;
   final int completed;
   final double acceptanceRate;
@@ -61,9 +57,7 @@ class DashboardStats extends Equatable {
     final windowAvg = toDouble(rating['avg']);
     return DashboardStats(
       windowDays: (j['window_days'] as num?)?.toInt() ?? 7,
-      gross: toDouble(earn['gross']),
       net: toDouble(earn['net']),
-      commission: toDouble(earn['commission']),
       requested: (cons['requested'] as num?)?.toInt() ?? 0,
       completed: (cons['completed'] as num?)?.toInt() ?? 0,
       acceptanceRate: toDouble(cons['acceptance_rate']),
@@ -80,9 +74,7 @@ class DashboardStats extends Equatable {
   @override
   List<Object?> get props => [
     windowDays,
-    gross,
     net,
-    commission,
     requested,
     completed,
     acceptanceRate,

@@ -37,6 +37,7 @@ class RechargeCubit extends Cubit<RechargeState> {
     required String description,
     String? contact,
     String? email,
+    String? offerCode,
   }) async {
     emit(
       RechargeState(
@@ -49,6 +50,7 @@ class RechargeCubit extends Cubit<RechargeState> {
       final order = await _repo.createRecharge(
         amount: amount,
         currency: currency,
+        offerCode: offerCode,
       );
       emit(state.copyWith(status: RechargeStatus.checkout, order: order));
 
@@ -116,6 +118,7 @@ class RechargeCubit extends Cubit<RechargeState> {
       state.copyWith(
         status: RechargeStatus.success,
         newBalance: () => captured ? newBalance : null,
+        bonus: status?.bonus ?? 0,
         pendingWebhook: !captured,
       ),
     );
