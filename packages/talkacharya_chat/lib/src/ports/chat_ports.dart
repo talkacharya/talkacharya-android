@@ -49,8 +49,8 @@ abstract class ChatTransport {
     int durationSeconds = 0,
   });
 
-  /// Report a message for moderation. [reason] is one of
-  /// `abuse` | `spam` | `inappropriate` | `other`.
+  /// Report a message for moderation. [reason] is a key of the
+  /// `message_report_reason` master.
   Future<void> reportMessage(int seq, String reason);
 
   /// Every remedy suggested in this thread as it stands now, as the maps

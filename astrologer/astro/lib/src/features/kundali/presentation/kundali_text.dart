@@ -1,5 +1,6 @@
 import 'package:astro_kundali/astro_kundali.dart';
 import 'package:flutter/material.dart';
+import 'package:talkacharya_ui/talkacharya_ui.dart' show Masters;
 
 import 'kundali_hi_terms.dart';
 
@@ -550,9 +551,16 @@ class KT {
     'rudraksha': 'रुद्राक्ष',
   };
 
-  String remedyCategory(String category) => hi
-      ? (_hiRemedyCategories[category] ?? category)
-      : RemedyCategoryInfo.label(category);
+  String remedyCategory(String category) => Masters.label(
+    'remedy_category',
+    category,
+    language: hi ? 'hi' : 'en',
+    builtin: hi
+        ? (_hiRemedyCategories[category] ?? '')
+        : _hiRemedyCategories.containsKey(category)
+        ? RemedyCategoryInfo.label(category)
+        : '',
+  );
 
   String get confirmFirst => _s('confirm first', 'पहले जाँचें');
   String get gated => _s('gated', 'जाँच ज़रूरी');

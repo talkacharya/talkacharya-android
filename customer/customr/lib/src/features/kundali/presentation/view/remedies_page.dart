@@ -9,6 +9,7 @@ import '../cubit/kundali_cubit.dart';
 import '../widgets/kundali_ui.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 /// Remedies matched to this chart, grouped by kind (mantra, daan, lifestyle…).
 /// Gemstone / rudraksha style items stay gated behind an astrologer check.
 class RemediesPage extends StatefulWidget {
@@ -258,15 +259,20 @@ AstroHue remedyCategoryHue(String category) => switch (category) {
 };
 
 String remedyCategoryLabel(AppLocalizations l, String category) =>
-    switch (category) {
-      'mantra' => l.remedyCatMantra,
-      'stotra' => l.remedyCatStotra,
-      'puja' => l.remedyCatPuja,
-      'vrat' => l.remedyCatVrat,
-      'daan' => l.remedyCatDaan,
-      'lifestyle' => l.remedyCatLifestyle,
-      'yantra' => l.remedyCatYantra,
-      'gemstone' => l.remedyCatGemstone,
-      'rudraksha' => l.remedyCatRudraksha,
-      _ => RemedyCategoryInfo.label(category),
-    };
+    Masters.label(
+      'remedy_category',
+      category,
+      language: l.localeName,
+      builtin: switch (category) {
+        'mantra' => l.remedyCatMantra,
+        'stotra' => l.remedyCatStotra,
+        'puja' => l.remedyCatPuja,
+        'vrat' => l.remedyCatVrat,
+        'daan' => l.remedyCatDaan,
+        'lifestyle' => l.remedyCatLifestyle,
+        'yantra' => l.remedyCatYantra,
+        'gemstone' => l.remedyCatGemstone,
+        'rudraksha' => l.remedyCatRudraksha,
+        _ => '',
+      },
+    );

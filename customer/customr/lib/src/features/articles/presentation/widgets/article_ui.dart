@@ -6,33 +6,42 @@ import '../../../../core/l10n/l10n.dart';
 import '../../data/models/article.dart';
 
 import 'package:talkacharya_ui/talkacharya_ui.dart';
+
 /// Label, icon and colour per category — shared by the rail, list and reader.
 extension ArticleCategoryUi on ArticleCategory {
-  String label(AppLocalizations l) => switch (this) {
-    ArticleCategory.astrology => l.articleCatAstrology,
-    ArticleCategory.horoscope => l.articleCatHoroscope,
-    ArticleCategory.festivals => l.articleCatFestivals,
-    ArticleCategory.remedies => l.articleCatRemedies,
-    ArticleCategory.guides => l.articleCatGuides,
-    ArticleCategory.news => l.articleCatNews,
+  String label(AppLocalizations l) => Masters.label(
+    'article_category',
+    name,
+    language: l.localeName,
+    builtin: switch (name) {
+      'astrology' => l.articleCatAstrology,
+      'horoscope' => l.articleCatHoroscope,
+      'festivals' => l.articleCatFestivals,
+      'remedies' => l.articleCatRemedies,
+      'guides' => l.articleCatGuides,
+      'news' => l.articleCatNews,
+      _ => '',
+    },
+  );
+
+  IconData get icon => switch (name) {
+    'astrology' => Icons.auto_awesome_rounded,
+    'horoscope' => Icons.brightness_4_rounded,
+    'festivals' => Icons.celebration_rounded,
+    'remedies' => Icons.spa_rounded,
+    'guides' => Icons.menu_book_rounded,
+    'news' => Icons.newspaper_rounded,
+    _ => Icons.article_rounded,
   };
 
-  IconData get icon => switch (this) {
-    ArticleCategory.astrology => Icons.auto_awesome_rounded,
-    ArticleCategory.horoscope => Icons.brightness_4_rounded,
-    ArticleCategory.festivals => Icons.celebration_rounded,
-    ArticleCategory.remedies => Icons.spa_rounded,
-    ArticleCategory.guides => Icons.menu_book_rounded,
-    ArticleCategory.news => Icons.newspaper_rounded,
-  };
-
-  AstroHue get hue => switch (this) {
-    ArticleCategory.astrology => AstroPalette.air,
-    ArticleCategory.horoscope => AstroPalette.career,
-    ArticleCategory.festivals => AstroPalette.fire,
-    ArticleCategory.remedies => AstroPalette.health,
-    ArticleCategory.guides => AstroPalette.money,
-    ArticleCategory.news => AstroPalette.love,
+  AstroHue get hue => switch (name) {
+    'astrology' => AstroPalette.air,
+    'horoscope' => AstroPalette.career,
+    'festivals' => AstroPalette.fire,
+    'remedies' => AstroPalette.health,
+    'guides' => AstroPalette.money,
+    'news' => AstroPalette.love,
+    _ => AstroPalette.earth,
   };
 }
 

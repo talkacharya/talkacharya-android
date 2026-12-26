@@ -111,7 +111,7 @@ class _CategoryBar extends StatelessWidget {
     final cubit = context.read<ArticlesCubit>();
     final options = <(ArticleCategory?, String)>[
       (null, l.articlesAll),
-      for (final c in ArticleCategory.values) (c, c.label(l)),
+      for (final c in ArticleCategory.offered) (c, c.label(l)),
     ];
     return SizedBox(
       height: 52,

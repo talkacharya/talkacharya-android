@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
+import 'package:talkacharya_ui/talkacharya_ui.dart' show Masters;
 
 import '../engine/chat_controller.dart';
 import '../models/chat_enums.dart';
@@ -435,17 +436,33 @@ class _MessageBubbleState extends State<MessageBubble> {
   }
 
   void _reportSheet(BuildContext context) {
-    const reasons = {
+    final language = Localizations.localeOf(context).languageCode;
+    const builtin = {
       'abuse': 'Abusive or harassing',
       'spam': 'Spam or scam',
       'inappropriate': 'Inappropriate content',
       'other': 'Something else',
     };
+    final reasons = {
+      for (final key in Masters.keys(
+        'message_report_reason',
+        builtin.keys.toList(),
+      ))
+        key: Masters.label(
+          'message_report_reason',
+          key,
+          language: language,
+          // Hindi comes with the list.
+          builtin: language == 'hi' ? '' : (builtin[key] ?? ''),
+        ),
+    };
     showModalBottomSheet<void>(
       context: context,
+      // The list can grow past half the screen.
+      isScrollControlled: true,
       builder: (_) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: ListView(
+          shrinkWrap: true,
           children: [
             const Padding(
               padding: EdgeInsets.fromLTRB(16, 14, 16, 6),

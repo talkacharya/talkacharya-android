@@ -1,18 +1,42 @@
 import 'package:equatable/equatable.dart';
+import 'package:talkacharya_ui/talkacharya_ui.dart' show Masters;
 
-/// Backend `ArticleCategory`.
-enum ArticleCategory {
-  astrology,
-  horoscope,
-  festivals,
-  remedies,
-  guides,
-  news;
+/// A key of the `article_category` master. The team can add more, so one the
+/// app has never heard of is kept as it came.
+class ArticleCategory extends Equatable {
+  const ArticleCategory(this.name);
 
-  static ArticleCategory parse(String? s) => ArticleCategory.values.firstWhere(
-    (c) => c.name == s,
-    orElse: () => ArticleCategory.guides,
-  );
+  static const astrology = ArticleCategory('astrology');
+  static const horoscope = ArticleCategory('horoscope');
+  static const festivals = ArticleCategory('festivals');
+  static const remedies = ArticleCategory('remedies');
+  static const guides = ArticleCategory('guides');
+  static const news = ArticleCategory('news');
+
+  static const builtin = [
+    astrology,
+    horoscope,
+    festivals,
+    remedies,
+    guides,
+    news,
+  ];
+
+  /// What to filter by, in the team's order.
+  static List<ArticleCategory> get offered => [
+    for (final key in Masters.keys('article_category', [
+      for (final c in builtin) c.name,
+    ]))
+      ArticleCategory(key),
+  ];
+
+  static ArticleCategory parse(String? s) =>
+      s == null || s.isEmpty ? guides : ArticleCategory(s);
+
+  final String name;
+
+  @override
+  List<Object?> get props => [name];
 }
 
 /// A published article as listed (`GET /content/articles`).

@@ -95,7 +95,8 @@ void main() {
       expect(a.summary.category, ArticleCategory.festivals);
       expect(a.summary.hasImage, isTrue);
       expect(a.summary.readingMinutes, 6);
-      expect(a.related.single.category, ArticleCategory.guides);
+      // One the team added after this build keeps its own name.
+      expect(a.related.single.category, const ArticleCategory('unknown'));
     });
   });
 

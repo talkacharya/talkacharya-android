@@ -73,6 +73,14 @@ class Masters {
     return active.isEmpty ? builtin : active;
   }
 
+  /// The same for a list of whole numbers (amounts, quantities).
+  static List<int> numbers(String group, List<int> builtin) {
+    final offered = [
+      for (final key in keys(group, const [])) ?int.tryParse(key),
+    ];
+    return offered.isEmpty ? builtin : offered;
+  }
+
   /// What [key] is called in [language]. [builtin] is the app's own
   /// translation, '' when it has none; the team's words win once they changed.
   static String label(

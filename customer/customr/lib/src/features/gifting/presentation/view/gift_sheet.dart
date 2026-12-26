@@ -64,7 +64,7 @@ class _GiftSheetState extends State<_GiftSheet> {
   );
   bool _showNote = false;
 
-  static const _quantities = [1, 5, 11, 21];
+  final _quantities = Masters.numbers('gift_quantity', const [1, 5, 11, 21]);
 
   @override
   void dispose() {
@@ -190,19 +190,27 @@ class _GiftSheetState extends State<_GiftSheet> {
             ),
           ),
           const SizedBox(height: 8),
-          Row(
-            children: [
-              for (var i = 0; i < _quantities.length; i++) ...[
-                if (i > 0) const SizedBox(width: 8),
-                Expanded(
-                  child: _QuantityPill(
-                    quantity: _quantities[i],
-                    selected: state.quantity == _quantities[i],
-                    onTap: () => cubit.setQuantity(_quantities[i]),
-                  ),
-                ),
-              ],
-            ],
+          LayoutBuilder(
+            builder: (context, box) {
+              // Up to five share one row; more wrap onto the next.
+              final across = _quantities.length.clamp(1, 5);
+              final width = (box.maxWidth - 8 * (across - 1)) / across;
+              return Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final quantity in _quantities)
+                    SizedBox(
+                      width: width.floorToDouble(),
+                      child: _QuantityPill(
+                        quantity: quantity,
+                        selected: state.quantity == quantity,
+                        onTap: () => cubit.setQuantity(quantity),
+                      ),
+                    ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: 8),
           AnimatedSize(

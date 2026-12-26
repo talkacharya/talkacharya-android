@@ -4,10 +4,12 @@ import 'package:go_router/go_router.dart';
 import 'package:talkacharya_ui/talkacharya_ui.dart';
 
 import '../../features/articles/data/models/article.dart';
+import '../../features/articles/presentation/widgets/article_ui.dart';
 import '../../features/astrologers/data/models/astrologer.dart';
 import '../../features/birthprofiles/data/models/birth_profile.dart';
 
 import '../di/service_locator.dart';
+import '../l10n/l10n.dart';
 import '../router/routes.dart';
 import 'app_feature_registry.dart';
 import 'global_search_cubit.dart';
@@ -512,7 +514,9 @@ class _ArticleTile extends StatelessWidget {
         style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
       ),
       subtitle: Text(
-        item.excerpt.isNotEmpty ? item.excerpt : item.category.name,
+        item.excerpt.isNotEmpty
+            ? item.excerpt
+            : item.category.label(context.l10n),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: theme.textTheme.bodySmall?.copyWith(color: brand.inkMuted),

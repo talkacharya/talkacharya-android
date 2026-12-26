@@ -18,6 +18,18 @@ Map<String, dynamic> _o(
 void main() {
   tearDown(Masters.reset);
 
+  test('a list of numbers', () {
+    expect(Masters.numbers('amount', [200, 500]), [200, 500]);
+    Masters.load({
+      'amount': [
+        {'key': '100', 'label': '100', 'active': false},
+        {'key': '300', 'label': '300'},
+        {'key': 'junk', 'label': 'junk'},
+      ],
+    });
+    expect(Masters.numbers('amount', [200, 500]), [300]);
+  });
+
   String name(String key, {String language = 'en', String builtin = ''}) =>
       Masters.label('topic', key, language: language, builtin: builtin);
 

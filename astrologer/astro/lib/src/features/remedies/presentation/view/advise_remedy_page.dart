@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:astro_kundali/astro_kundali.dart' show RemedyCategoryInfo;
 import 'package:flutter/material.dart';
 import 'package:talkacharya_ui/talkacharya_ui.dart';
 
@@ -24,15 +25,29 @@ const kFreeRemedyCategories = [
   'lifestyle',
 ];
 
-String remedyCategoryLabel(AppLocalizations l, String key) => switch (key) {
-  'mantra' => l.adviceCatMantra,
-  'stotra' => l.adviceCatStotra,
-  'daan' => l.adviceCatDaan,
-  'vrat' => l.adviceCatVrat,
-  'puja' => l.adviceCatPuja,
-  'lifestyle' => l.adviceCatLifestyle,
-  _ => key,
-};
+/// The ones to pick from: every category the team offers, but those three.
+List<String> freeRemedyCategories() {
+  final free = [
+    for (final key in Masters.keys('remedy_category', kFreeRemedyCategories))
+      if (!RemedyCategoryInfo.isGated(key)) key,
+  ];
+  return free.isEmpty ? kFreeRemedyCategories : free;
+}
+
+String remedyCategoryLabel(AppLocalizations l, String key) => Masters.label(
+  'remedy_category',
+  key,
+  language: l.localeName,
+  builtin: switch (key) {
+    'mantra' => l.adviceCatMantra,
+    'stotra' => l.adviceCatStotra,
+    'daan' => l.adviceCatDaan,
+    'vrat' => l.adviceCatVrat,
+    'puja' => l.adviceCatPuja,
+    'lifestyle' => l.adviceCatLifestyle,
+    _ => '',
+  },
+);
 
 /// Advise a remedy that costs the customer nothing: pick one from the library
 /// or write your own, and it goes to them as a message in their chat. Pops
@@ -54,7 +69,8 @@ class _AdviseRemedyPageState extends State<AdviseRemedyPage> {
 
   List<Consultation>? _customers;
   List<RemedyTemplate>? _library;
-  String _category = kFreeRemedyCategories.first;
+  final _categories = freeRemedyCategories();
+  late String _category = _categories.first;
   String? _templateId;
   late String? _consultationId = widget.consultationId;
   bool _sending = false;
@@ -187,7 +203,7 @@ class _AdviseRemedyPageState extends State<AdviseRemedyPage> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              for (final c in kFreeRemedyCategories)
+              for (final c in _categories)
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: ChoiceChip(
